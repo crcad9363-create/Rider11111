@@ -43,9 +43,12 @@
       <div class="flex items-center gap-3 shrink-0">
         
         <!-- Admin Actions -->
-        <div id="admin-actions" class="hidden">
+        <div id="admin-actions" class="hidden flex items-center gap-2">
           <button onclick="openAdminFormModal()" class="bg-[#00ff66] hover:bg-[#00cc52] text-black font-bold px-3 py-2 rounded-xl text-xs font-cyber transition-all shadow-[0_0_10px_rgba(0,255,102,0.3)] cursor-pointer flex items-center gap-1">
             ➕ เพิ่มไรเดอร์
+          </button>
+          <button onclick="openHomeEditorModal()" class="bg-amber-500/20 hover:bg-amber-500/40 text-amber-400 border border-amber-500/30 font-bold px-3 py-2 rounded-xl text-xs font-cyber transition-all cursor-pointer flex items-center gap-1">
+            🏠 หน้าแรก
           </button>
         </div>
 
@@ -70,6 +73,7 @@
 
   <!-- ERA TABS -->
   <div class="max-w-7xl w-full mx-auto px-6 py-4 flex flex-wrap gap-2 text-xs font-semibold">
+    <button onclick="showHome()" id="tab-home" class="era-tab px-4 py-2 rounded-lg text-slate-400 hover:text-white transition-all cursor-pointer flex items-center gap-1">🏠 หน้าแรก</button>
     <button onclick="setEra('all')" id="tab-all" class="era-tab px-4 py-2 rounded-lg bg-[#161b26] text-[#00ff66] border border-[#00ff66]/20 transition-all cursor-pointer">ทั้งหมด (ALL)</button>
     <button onclick="setEra('showa')" id="tab-showa" class="era-tab px-4 py-2 rounded-lg text-slate-400 hover:text-white transition-all cursor-pointer">SHOWA</button>
     <button onclick="setEra('heisei1')" id="tab-heisei1" class="era-tab px-4 py-2 rounded-lg text-slate-400 hover:text-white transition-all cursor-pointer">HEISEI PHASE 1</button>
@@ -78,6 +82,95 @@
   </div>
 
   <div class="w-full h-[1px] bg-gradient-to-r from-transparent via-slate-800 to-transparent"></div>
+
+  <!-- HOME SECTION -->
+  <section id="home-section" class="hidden max-w-7xl w-full mx-auto px-6 py-8">
+    <div id="home-hero" class="relative w-full rounded-2xl overflow-hidden mb-8 min-h-[320px] flex items-end" style="background: linear-gradient(135deg,#0a0c10 0%,#161b26 100%);">
+      <img id="home-hero-img" src="" alt="Hero" class="absolute inset-0 w-full h-full object-cover object-center opacity-60" style="display:none" />
+      <div class="absolute inset-0 bg-gradient-to-t from-[#0a0c10] via-[#0a0c10]/40 to-transparent"></div>
+      <div class="relative z-10 p-8 w-full">
+        <div class="flex items-center gap-3 mb-3">
+          <div class="w-10 h-10 rounded-full border-2 border-[#00ff66] flex items-center justify-center shadow-[0_0_20px_rgba(0,255,102,0.5)] p-1">
+            <div class="w-full h-full rounded-full bg-gradient-to-tr from-[#00ff66] to-cyan-400"></div>
+          </div>
+          <span class="font-cyber font-black text-2xl tracking-widest">RIDER <span class="text-[#00ff66]">MEGA-DB</span></span>
+        </div>
+        <h1 id="home-title" class="text-3xl md:text-5xl font-black text-white mb-3 leading-tight">ฐานข้อมูล<br/><span class="text-[#00ff66]">คาเมนไรเดอร์</span></h1>
+        <p id="home-desc" class="text-slate-300 text-sm md:text-base max-w-2xl leading-relaxed font-light">รวบรวมข้อมูลมาสค์ไรเดอร์ทุกยุคสมัย ตั้งแต่ยุค Showa จนถึงยุค Reiwa ครบครันที่สุดในไทย ค้นหาประวัติ ร่างอัปเกรด และเพลงประจำตัวของไรเดอร์แต่ละตัวได้ที่นี่</p>
+        <div class="flex gap-3 mt-5 flex-wrap">
+          <button onclick="setEra('all')" class="bg-[#00ff66] hover:bg-[#00cc52] text-black font-bold px-6 py-3 rounded-xl font-cyber text-sm transition-all shadow-[0_0_15px_rgba(0,255,102,0.4)] cursor-pointer">🔍 ดูไรเดอร์ทั้งหมด</button>
+          <span class="flex items-center gap-2 bg-[#161b26] border border-slate-700 px-5 py-3 rounded-xl text-xs font-cyber text-slate-300">📊 ไรเดอร์ทั้งหมด <span id="home-total" class="text-[#00ff66] font-black text-base ml-1">42</span> ตัว</span>
+        </div>
+      </div>
+      <div id="home-admin-edit" class="hidden absolute top-4 right-4 z-20">
+        <button onclick="openHomeEditorModal()" class="bg-amber-500 hover:bg-amber-400 text-black font-bold px-3 py-2 rounded-xl text-xs font-cyber flex items-center gap-1 cursor-pointer shadow-lg">✏️ แก้ไขหน้าแรก</button>
+      </div>
+    </div>
+
+    <div class="mb-8">
+      <h2 class="text-lg font-black font-cyber text-slate-200 mb-4">📅 เลือกตามยุคสมัย</h2>
+      <div class="grid grid-cols-2 md:grid-cols-4 gap-4">
+        <button onclick="setEra('showa')" class="group bg-[#11141e] border border-slate-800 hover:border-emerald-500/50 rounded-2xl p-5 text-left transition-all cursor-pointer">
+          <div class="text-2xl mb-2">🌅</div>
+          <div class="font-cyber font-bold text-slate-200 group-hover:text-emerald-400 text-sm transition-colors">SHOWA</div>
+          <div class="text-[11px] text-slate-500 mt-1">1971 – 1994</div>
+        </button>
+        <button onclick="setEra('heisei1')" class="group bg-[#11141e] border border-slate-800 hover:border-blue-500/50 rounded-2xl p-5 text-left transition-all cursor-pointer">
+          <div class="text-2xl mb-2">⚡</div>
+          <div class="font-cyber font-bold text-slate-200 group-hover:text-blue-400 text-sm transition-colors">HEISEI I</div>
+          <div class="text-[11px] text-slate-500 mt-1">2000 – 2009</div>
+        </button>
+        <button onclick="setEra('heisei2')" class="group bg-[#11141e] border border-slate-800 hover:border-purple-500/50 rounded-2xl p-5 text-left transition-all cursor-pointer">
+          <div class="text-2xl mb-2">🔥</div>
+          <div class="font-cyber font-bold text-slate-200 group-hover:text-purple-400 text-sm transition-colors">HEISEI II</div>
+          <div class="text-[11px] text-slate-500 mt-1">2009 – 2019</div>
+        </button>
+        <button onclick="setEra('reiwa')" class="group bg-[#11141e] border border-slate-800 hover:border-[#00ff66]/50 rounded-2xl p-5 text-left transition-all cursor-pointer">
+          <div class="text-2xl mb-2">🚀</div>
+          <div class="font-cyber font-bold text-slate-200 group-hover:text-[#00ff66] text-sm transition-colors">REIWA</div>
+          <div class="text-[11px] text-slate-500 mt-1">2019 – ปัจจุบัน</div>
+        </button>
+      </div>
+    </div>
+
+    <div id="home-gallery-wrap" class="hidden mb-6">
+      <h2 class="text-lg font-black font-cyber text-slate-200 mb-4">🖼️ แกลเลอรี่</h2>
+      <div id="home-gallery-grid" class="grid grid-cols-2 md:grid-cols-3 gap-4"></div>
+    </div>
+  </section>
+
+  <!-- HOME EDITOR MODAL -->
+  <div id="home-editor-modal" class="hidden fixed inset-0 bg-black/90 backdrop-blur-md flex items-center justify-center p-4 z-50 overflow-y-auto">
+    <div class="bg-[#10131a] border border-amber-500/30 rounded-2xl max-w-2xl w-full p-6 space-y-4 my-8 shadow-[0_0_30px_rgba(245,158,11,0.15)] relative">
+      <button onclick="closeModal('home-editor-modal')" class="absolute right-4 top-4 bg-slate-800 text-slate-400 hover:bg-red-500 hover:text-white w-8 h-8 rounded-full flex items-center justify-center font-bold text-xs transition-all cursor-pointer">✕</button>
+      <h3 class="text-xl font-bold font-cyber text-amber-400 flex items-center gap-2">🏠 แก้ไขหน้าแรก</h3>
+      <p class="text-xs text-slate-500">ตั้งค่าเนื้อหาที่แสดงบนหน้าแรกของเว็บไซต์</p>
+      <form id="home-editor-form" onsubmit="saveHomeContent(event)" class="space-y-4 text-xs">
+        <div>
+          <label class="block text-amber-400/80 mb-1 font-cyber">🖼️ URL รูปภาพ Hero Banner</label>
+          <input type="url" id="he-img" placeholder="https://... (URL รูปภาพพื้นหลัง)" class="w-full bg-[#161b26] border border-slate-800 rounded-xl px-3 py-2.5 text-slate-100 focus:outline-none focus:border-amber-400 text-sm">
+          <p class="text-[11px] text-slate-500 mt-1">รูปจะแสดงเป็นพื้นหลัง Banner (แนะนำขนาด 1920×600px ขึ้นไป)</p>
+        </div>
+        <div>
+          <label class="block text-amber-400/80 mb-1 font-cyber">📝 หัวข้อหน้าแรก</label>
+          <input type="text" id="he-title" placeholder="ฐานข้อมูล คาเมนไรเดอร์" class="w-full bg-[#161b26] border border-slate-800 rounded-xl px-3 py-2.5 text-slate-100 focus:outline-none focus:border-amber-400 text-sm">
+        </div>
+        <div>
+          <label class="block text-amber-400/80 mb-1 font-cyber">📄 คำอธิบายเว็บไซต์</label>
+          <textarea id="he-desc" rows="4" placeholder="อธิบายเกี่ยวกับเว็บไซต์..." class="w-full bg-[#161b26] border border-slate-800 rounded-xl px-3 py-2.5 text-slate-100 focus:outline-none focus:border-amber-400 text-sm resize-none"></textarea>
+        </div>
+        <div>
+          <label class="block text-amber-400/80 mb-1 font-cyber">🖼️ รูปภาพแกลเลอรี่เพิ่มเติม (1 URL ต่อ 1 บรรทัด)</label>
+          <textarea id="he-gallery" rows="4" placeholder="https://image1.jpg&#10;https://image2.jpg&#10;https://image3.jpg" class="w-full bg-[#161b26] border border-slate-800 rounded-xl px-3 py-2.5 text-slate-100 focus:outline-none focus:border-amber-400 text-sm font-mono resize-none"></textarea>
+          <p class="text-[11px] text-slate-500 mt-1">ใส่ URL รูป 1 รูปต่อบรรทัด สูงสุด 12 รูป</p>
+        </div>
+        <div class="flex justify-end gap-2 pt-3 border-t border-slate-800">
+          <button type="button" onclick="closeModal('home-editor-modal')" class="px-4 py-2 rounded-xl bg-slate-800 text-slate-300 font-cyber cursor-pointer text-sm">ยกเลิก</button>
+          <button type="submit" class="px-6 py-2 rounded-xl bg-amber-500 hover:bg-amber-400 text-black font-bold font-cyber cursor-pointer text-sm">💾 บันทึก</button>
+        </div>
+      </form>
+    </div>
+  </div>
 
   <!-- MAIN CONTAINER -->
   <main class="flex-1 max-w-7xl w-full mx-auto px-6 py-8 relative">
@@ -1446,6 +1539,9 @@
 
     function setEra(era) {
       activeEra = era;
+      // ซ่อน home, แสดง main
+      document.getElementById("home-section").classList.add("hidden");
+      document.querySelector("main").classList.remove("hidden");
       document.querySelectorAll(".era-tab").forEach(tab => tab.className = "era-tab px-4 py-2 rounded-lg text-slate-400 hover:text-white transition-all cursor-pointer");
       const activeTab = document.getElementById(`tab-${era}`);
       if (activeTab) activeTab.className = "era-tab px-4 py-2 rounded-lg bg-[#161b26] text-[#00ff66] border border-[#00ff66]/20 transition-all cursor-pointer";
@@ -1462,7 +1558,91 @@
       renderCards(filtered);
     }
 
-    window.onload = () => { updateUI(); };
+    // ======== HOME PAGE FUNCTIONS ========
+    function showHome() {
+      // ซ่อน main container แสดง home section
+      document.getElementById("home-section").classList.remove("hidden");
+      document.querySelector("main").classList.add("hidden");
+      // reset tab highlight
+      document.querySelectorAll(".era-tab").forEach(t => t.className = "era-tab px-4 py-2 rounded-lg text-slate-400 hover:text-white transition-all cursor-pointer");
+      const ht = document.getElementById("tab-home");
+      if (ht) ht.className = "era-tab px-4 py-2 rounded-lg bg-[#161b26] text-[#00ff66] border border-[#00ff66]/20 transition-all cursor-pointer flex items-center gap-1";
+      // อัปเดตจำนวนไรเดอร์
+      document.getElementById("home-total").innerText = database.length;
+      // แสดง admin button ถ้าเป็น admin
+      const adminEdit = document.getElementById("home-admin-edit");
+      if (adminEdit) {
+        if (currentRole === "admin") adminEdit.classList.remove("hidden");
+        else adminEdit.classList.add("hidden");
+      }
+    }
+
+    function hideHome() {
+      document.getElementById("home-section").classList.add("hidden");
+      document.querySelector("main").classList.remove("hidden");
+    }
+
+    function openHomeEditorModal() {
+      const saved = JSON.parse(localStorage.getItem("home_content") || "{}");
+      document.getElementById("he-img").value = saved.heroImg || "";
+      document.getElementById("he-title").value = saved.title || "";
+      document.getElementById("he-desc").value = saved.desc || "";
+      document.getElementById("he-gallery").value = (saved.gallery || []).join("\n");
+      document.getElementById("home-editor-modal").classList.remove("hidden");
+    }
+
+    function saveHomeContent(e) {
+      e.preventDefault();
+      const heroImg = document.getElementById("he-img").value.trim();
+      const title = document.getElementById("he-title").value.trim();
+      const desc = document.getElementById("he-desc").value.trim();
+      const galleryRaw = document.getElementById("he-gallery").value.trim();
+      const gallery = galleryRaw ? galleryRaw.split("\n").map(s => s.trim()).filter(Boolean) : [];
+
+      const data = { heroImg, title, desc, gallery };
+      localStorage.setItem("home_content", JSON.stringify(data));
+      applyHomeContent(data);
+      closeModal("home-editor-modal");
+    }
+
+    function applyHomeContent(data) {
+      // Hero image
+      const img = document.getElementById("home-hero-img");
+      if (data.heroImg) {
+        img.src = data.heroImg;
+        img.style.display = "block";
+      } else {
+        img.style.display = "none";
+        img.src = "";
+      }
+      // Title
+      if (data.title) {
+        document.getElementById("home-title").innerHTML = data.title.replace("\n","<br/>");
+      }
+      // Desc
+      if (data.desc) {
+        document.getElementById("home-desc").innerText = data.desc;
+      }
+      // Gallery
+      const wrap = document.getElementById("home-gallery-wrap");
+      const grid = document.getElementById("home-gallery-grid");
+      if (data.gallery && data.gallery.length > 0) {
+        grid.innerHTML = data.gallery.slice(0, 12).map(url =>
+          `<div class="rounded-xl overflow-hidden bg-slate-900 aspect-video"><img src="${url}" class="w-full h-full object-cover" onerror="this.parentElement.style.display='none'" /></div>`
+        ).join("");
+        wrap.classList.remove("hidden");
+      } else {
+        wrap.classList.add("hidden");
+        grid.innerHTML = "";
+      }
+    }
+
+    window.onload = () => {
+      updateUI();
+      // โหลด home content ที่บันทึกไว้
+      const saved = JSON.parse(localStorage.getItem("home_content") || "{}");
+      if (Object.keys(saved).length > 0) applyHomeContent(saved);
+    };
   </script>
 </body>
 </html>
