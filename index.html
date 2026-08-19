@@ -1,0 +1,1468 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Kamen Rider Database - Text Song Title Edition</title>
+  
+  <script src="https://unpkg.com/@tailwindcss/browser@4"></script>
+  
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@600;900&family=Prompt:wght@300;400;600;800&display=swap" rel="stylesheet">
+  
+  <style>
+    body { font-family: 'Prompt', sans-serif; }
+    .font-cyber { font-family: 'Orbitron', sans-serif; }
+  </style>
+</head>
+<body class="bg-[#0a0c10] text-slate-100 min-h-screen flex flex-col selection:bg-[#00ff66] selection:text-black">
+
+  <!-- HEADER -->
+  <header class="border-b border-slate-900 bg-[#0a0c10]/90 backdrop-blur-md sticky top-0 z-40">
+    <div class="max-w-7xl mx-auto px-6 h-20 flex items-center justify-between gap-4">
+      <div class="flex items-center gap-3 shrink-0">
+        <div class="w-8 h-8 rounded-full border-2 border-[#00ff66] flex items-center justify-center p-1 shadow-[0_0_15px_rgba(0,255,102,0.4)]">
+          <div class="w-full h-full rounded-full bg-gradient-to-tr from-[#00ff66] to-cyan-400"></div>
+        </div>
+        <span class="text-xl font-black tracking-wider font-cyber">RIDER <span class="text-[#00ff66]">MEGA-DB</span></span>
+      </div>
+
+      <!-- Search Bar -->
+      <div class="flex-1 max-w-md">
+        <input 
+          type="text" 
+          id="search-input"
+          oninput="filterAndSearch()"
+          placeholder="🔍 ค้นหาชื่อไรเดอร์ หรือ ผู้แปลงร่าง..." 
+          class="w-full bg-[#121620] border border-slate-800 rounded-xl px-4 py-2.5 text-sm text-slate-200 placeholder-slate-500 focus:outline-none focus:border-[#00ff66]/60 focus:ring-1 focus:ring-[#00ff66]/30 transition-all"
+        />
+      </div>
+
+      <!-- Action Area -->
+      <div class="flex items-center gap-3 shrink-0">
+        
+        <!-- Admin Actions -->
+        <div id="admin-actions" class="hidden">
+          <button onclick="openAdminFormModal()" class="bg-[#00ff66] hover:bg-[#00cc52] text-black font-bold px-3 py-2 rounded-xl text-xs font-cyber transition-all shadow-[0_0_10px_rgba(0,255,102,0.3)] cursor-pointer flex items-center gap-1">
+            ➕ เพิ่มไรเดอร์
+          </button>
+        </div>
+
+        <div class="text-xs text-slate-400 font-light hidden lg:block shrink-0 mr-2">
+          จำนวน: <span class="text-[#00ff66] font-bold font-cyber text-sm" id="total-count">0</span> ตัว
+        </div>
+
+        <!-- User / Admin Auth Buttons -->
+        <div id="user-area" class="flex items-center gap-2">
+          <button onclick="openUserAuthModal('login')" class="bg-[#121620] hover:bg-[#1a202c] text-slate-200 border border-slate-700 hover:border-[#00ff66]/50 px-3 py-2 rounded-xl text-xs font-semibold tracking-wide transition-all cursor-pointer flex items-center gap-1.5">
+            <span>👤</span> เข้าสู่ระบบสมาชิก
+          </button>
+
+          <button onclick="openAdminLoginModal()" class="bg-amber-500/10 hover:bg-amber-500/20 text-amber-400 border border-amber-500/30 px-3 py-2 rounded-xl text-xs font-semibold font-cyber transition-all cursor-pointer flex items-center gap-1.5">
+            <span>🛡️</span> ADMIN PORTAL
+          </button>
+        </div>
+
+      </div>
+    </div>
+  </header>
+
+  <!-- ERA TABS -->
+  <div class="max-w-7xl w-full mx-auto px-6 py-4 flex flex-wrap gap-2 text-xs font-semibold">
+    <button onclick="setEra('all')" id="tab-all" class="era-tab px-4 py-2 rounded-lg bg-[#161b26] text-[#00ff66] border border-[#00ff66]/20 transition-all cursor-pointer">ทั้งหมด (ALL)</button>
+    <button onclick="setEra('showa')" id="tab-showa" class="era-tab px-4 py-2 rounded-lg text-slate-400 hover:text-white transition-all cursor-pointer">SHOWA</button>
+    <button onclick="setEra('heisei1')" id="tab-heisei1" class="era-tab px-4 py-2 rounded-lg text-slate-400 hover:text-white transition-all cursor-pointer">HEISEI PHASE 1</button>
+    <button onclick="setEra('heisei2')" id="tab-heisei2" class="era-tab px-4 py-2 rounded-lg text-slate-400 hover:text-white transition-all cursor-pointer">HEISEI PHASE 2</button>
+    <button onclick="setEra('reiwa')" id="tab-reiwa" class="era-tab px-4 py-2 rounded-lg text-slate-400 hover:text-white transition-all cursor-pointer">REIWA</button>
+  </div>
+
+  <div class="w-full h-[1px] bg-gradient-to-r from-transparent via-slate-800 to-transparent"></div>
+
+  <!-- MAIN CONTAINER -->
+  <main class="flex-1 max-w-7xl w-full mx-auto px-6 py-8 relative">
+    
+    <!-- Lock Overlay -->
+    <div id="lock-overlay" class="hidden absolute inset-0 bg-[#0a0c10]/80 backdrop-blur-md z-30 flex flex-col items-center justify-center text-center p-6 space-y-4 rounded-2xl">
+      <div class="w-16 h-16 rounded-full bg-slate-800/80 border border-slate-700 flex items-center justify-center text-3xl">
+        🔒
+      </div>
+      <h2 class="text-2xl font-black text-white font-cyber tracking-wide">ACCESS RESTRICTED</h2>
+      <p class="text-slate-400 text-sm max-w-md font-light">
+        กรุณาเข้าสู่ระบบสมาชิก หรือ เข้าใช้งานระบบ Admin เพื่อเข้าถึงฐานข้อมูล Rider
+      </p>
+      <div class="flex gap-3 pt-2">
+        <button onclick="openUserAuthModal('login')" class="bg-[#00ff66] hover:bg-[#00cc52] text-black font-bold px-6 py-3 rounded-xl font-cyber text-xs transition-all shadow-[0_0_15px_rgba(0,255,102,0.3)] cursor-pointer">
+          MEMBER LOGIN
+        </button>
+        <button onclick="openAdminLoginModal()" class="bg-amber-500/20 hover:bg-amber-500/30 text-amber-400 border border-amber-500/40 font-bold px-6 py-3 rounded-xl font-cyber text-xs transition-all cursor-pointer">
+          ADMIN LOGIN
+        </button>
+      </div>
+    </div>
+
+    <div class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-6" id="rider-grid"></div>
+    <div id="no-results" class="hidden text-center py-24 text-slate-500 space-y-3">
+      <div class="text-3xl font-cyber tracking-widest text-slate-700">🚫 NOT FOUND</div>
+      <p class="text-sm">ไม่พบข้อมูลมาสค์ไรเดอร์ตัวที่คุณพิมพ์ค้นหา</p>
+    </div>
+  </main>
+
+  <!-- MODAL 1: Member Auth -->
+  <div id="user-auth-modal" class="hidden fixed inset-0 bg-black/85 backdrop-blur-md flex items-center justify-center p-4 z-50">
+    <div class="bg-[#10131a] border border-slate-800 rounded-2xl max-w-md w-full overflow-hidden relative shadow-2xl p-6 space-y-6">
+      <button onclick="closeModal('user-auth-modal')" class="absolute right-4 top-4 bg-slate-800 text-slate-400 hover:bg-red-500 hover:text-white w-8 h-8 rounded-full flex items-center justify-center font-bold text-xs transition-all cursor-pointer">✕</button>
+      
+      <div class="flex border-b border-slate-800 font-cyber text-sm">
+        <button id="user-tab-login" onclick="switchUserAuthTab('login')" class="flex-1 py-3 text-center border-b-2 border-[#00ff66] text-[#00ff66] font-bold cursor-pointer">MEMBER LOGIN</button>
+        <button id="user-tab-register" onclick="switchUserAuthTab('register')" class="flex-1 py-3 text-center border-b-2 border-transparent text-slate-500 hover:text-slate-300 cursor-pointer">REGISTER</button>
+      </div>
+
+      <div id="user-auth-error" class="hidden bg-red-500/10 border border-red-500/30 text-red-400 text-xs px-3 py-2 rounded-lg"></div>
+
+      <form id="user-login-form" onsubmit="handleUserLogin(event)" class="space-y-4">
+        <div>
+          <label class="block text-xs font-cyber text-slate-400 mb-1">USERNAME</label>
+          <input type="text" id="user-login-name" required placeholder="กรอกชื่อผู้ใช้ที่ลงทะเบียนไว้" class="w-full bg-[#161b26] border border-slate-800 rounded-xl px-4 py-2.5 text-sm text-slate-100 focus:outline-none focus:border-[#00ff66]/60">
+        </div>
+        <div>
+          <label class="block text-xs font-cyber text-slate-400 mb-1">PASSWORD</label>
+          <div class="relative">
+            <input type="password" id="user-login-pass" required placeholder="••••••••" class="w-full bg-[#161b26] border border-slate-800 rounded-xl px-4 py-2.5 pr-11 text-sm text-slate-100 focus:outline-none focus:border-[#00ff66]/60">
+            <button type="button" onclick="togglePasswordVisibility('user-login-pass', this)" class="absolute right-1 top-1/2 -translate-y-1/2 text-slate-500 hover:text-slate-200 w-8 h-8 flex items-center justify-center cursor-pointer" title="แสดง/ซ่อนรหัสผ่าน">👁️</button>
+          </div>
+        </div>
+        <div class="text-right -mt-2">
+          <button type="button" onclick="openForgotPasswordModal()" class="text-[11px] text-slate-500 hover:text-[#00ff66] cursor-pointer">ลืมรหัสผ่าน?</button>
+        </div>
+        <button type="submit" id="user-login-submit" class="w-full bg-[#00ff66] hover:bg-[#00cc52] text-black font-bold py-3 rounded-xl font-cyber text-sm transition-all cursor-pointer">
+          เข้าสู่ระบบสมาชิก
+        </button>
+      </form>
+
+      <form id="user-register-form" onsubmit="handleUserRegister(event)" class="space-y-4 hidden">
+        <div>
+          <label class="block text-xs font-cyber text-slate-400 mb-1">USERNAME</label>
+          <input type="text" id="user-reg-name" required placeholder="ตั้งชื่อผู้ใช้ของคุณ (3-20 ตัวอักษร)" class="w-full bg-[#161b26] border border-slate-800 rounded-xl px-4 py-2.5 text-sm text-slate-100 focus:outline-none focus:border-[#00ff66]/60">
+        </div>
+        <div>
+          <label class="block text-xs font-cyber text-slate-400 mb-1">PASSWORD</label>
+          <div class="relative">
+            <input type="password" id="user-reg-pass" required minlength="6" placeholder="อย่างน้อย 6 ตัวอักษร" class="w-full bg-[#161b26] border border-slate-800 rounded-xl px-4 py-2.5 pr-11 text-sm text-slate-100 focus:outline-none focus:border-[#00ff66]/60">
+            <button type="button" onclick="togglePasswordVisibility('user-reg-pass', this)" class="absolute right-1 top-1/2 -translate-y-1/2 text-slate-500 hover:text-slate-200 w-8 h-8 flex items-center justify-center cursor-pointer" title="แสดง/ซ่อนรหัสผ่าน">👁️</button>
+          </div>
+        </div>
+        <div>
+          <label class="block text-xs font-cyber text-slate-400 mb-1">CONFIRM PASSWORD</label>
+          <div class="relative">
+            <input type="password" id="user-reg-pass-confirm" required minlength="6" placeholder="กรอกรหัสผ่านอีกครั้ง" class="w-full bg-[#161b26] border border-slate-800 rounded-xl px-4 py-2.5 pr-11 text-sm text-slate-100 focus:outline-none focus:border-[#00ff66]/60">
+            <button type="button" onclick="togglePasswordVisibility('user-reg-pass-confirm', this)" class="absolute right-1 top-1/2 -translate-y-1/2 text-slate-500 hover:text-slate-200 w-8 h-8 flex items-center justify-center cursor-pointer" title="แสดง/ซ่อนรหัสผ่าน">👁️</button>
+          </div>
+        </div>
+        <div>
+          <label class="block text-xs font-cyber text-slate-400 mb-1">คำถามกันลืมรหัสผ่าน</label>
+          <input type="text" id="user-reg-security-q" required placeholder="เช่น ชื่อเล่นตอนเด็กของคุณคืออะไร?" class="w-full bg-[#161b26] border border-slate-800 rounded-xl px-4 py-2.5 text-sm text-slate-100 focus:outline-none focus:border-[#00ff66]/60">
+        </div>
+        <div>
+          <label class="block text-xs font-cyber text-slate-400 mb-1">คำตอบ</label>
+          <input type="text" id="user-reg-security-a" required placeholder="คำตอบของคุณ (ใช้ตอนขอรีเซ็ตรหัสผ่าน)" class="w-full bg-[#161b26] border border-slate-800 rounded-xl px-4 py-2.5 text-sm text-slate-100 focus:outline-none focus:border-[#00ff66]/60">
+        </div>
+        <button type="submit" id="user-register-submit" class="w-full bg-[#00ff66] hover:bg-[#00cc52] text-black font-bold py-3 rounded-xl font-cyber text-sm transition-all cursor-pointer">
+          ยืนยันการสมัครสมาชิก
+        </button>
+      </form>
+    </div>
+  </div>
+
+  <!-- MODAL 1B: Forgot Password -->
+  <div id="forgot-password-modal" class="hidden fixed inset-0 bg-black/85 backdrop-blur-md flex items-center justify-center p-4 z-50">
+    <div class="bg-[#10131a] border border-slate-800 rounded-2xl max-w-md w-full overflow-hidden relative shadow-2xl p-6 space-y-5">
+      <button onclick="closeModal('forgot-password-modal')" class="absolute right-4 top-4 bg-slate-800 text-slate-400 hover:bg-red-500 hover:text-white w-8 h-8 rounded-full flex items-center justify-center font-bold text-xs transition-all cursor-pointer">✕</button>
+
+      <div class="space-y-1">
+        <h3 class="text-lg font-bold font-cyber text-[#00ff66]">🔑 ลืมรหัสผ่าน</h3>
+        <p class="text-xs text-slate-500">กรอกชื่อผู้ใช้เพื่อค้นหาคำถามกันลืมของคุณ</p>
+      </div>
+
+      <div id="forgot-password-error" class="hidden bg-red-500/10 border border-red-500/30 text-red-400 text-xs px-3 py-2 rounded-lg"></div>
+
+      <!-- Step 1: enter username -->
+      <form id="forgot-step1-form" onsubmit="handleForgotStep1(event)" class="space-y-4">
+        <div>
+          <label class="block text-xs font-cyber text-slate-400 mb-1">USERNAME</label>
+          <input type="text" id="forgot-username" required placeholder="ชื่อผู้ใช้ของคุณ" class="w-full bg-[#161b26] border border-slate-800 rounded-xl px-4 py-2.5 text-sm text-slate-100 focus:outline-none focus:border-[#00ff66]/60">
+        </div>
+        <button type="submit" class="w-full bg-[#00ff66] hover:bg-[#00cc52] text-black font-bold py-3 rounded-xl font-cyber text-sm transition-all cursor-pointer">
+          ค้นหาคำถามกันลืม
+        </button>
+      </form>
+
+      <!-- Step 2: answer + new password -->
+      <form id="forgot-step2-form" onsubmit="handleForgotStep2(event)" class="space-y-4 hidden">
+        <div>
+          <label class="block text-xs font-cyber text-slate-400 mb-1">คำถามกันลืม</label>
+          <p id="forgot-question-display" class="text-sm text-slate-200 bg-[#161b26] border border-slate-800 rounded-xl px-4 py-2.5"></p>
+        </div>
+        <div>
+          <label class="block text-xs font-cyber text-slate-400 mb-1">คำตอบ</label>
+          <input type="text" id="forgot-answer" required placeholder="กรอกคำตอบของคุณ" class="w-full bg-[#161b26] border border-slate-800 rounded-xl px-4 py-2.5 text-sm text-slate-100 focus:outline-none focus:border-[#00ff66]/60">
+        </div>
+        <div>
+          <label class="block text-xs font-cyber text-slate-400 mb-1">รหัสผ่านใหม่</label>
+          <input type="password" id="forgot-new-pass" required minlength="6" placeholder="อย่างน้อย 6 ตัวอักษร" class="w-full bg-[#161b26] border border-slate-800 rounded-xl px-4 py-2.5 text-sm text-slate-100 focus:outline-none focus:border-[#00ff66]/60">
+        </div>
+        <button type="submit" class="w-full bg-[#00ff66] hover:bg-[#00cc52] text-black font-bold py-3 rounded-xl font-cyber text-sm transition-all cursor-pointer">
+          ตั้งรหัสผ่านใหม่
+        </button>
+      </form>
+    </div>
+  </div>
+
+  <!-- MODAL 2: Admin Auth -->
+  <div id="admin-login-modal" class="hidden fixed inset-0 bg-black/90 backdrop-blur-md flex items-center justify-center p-4 z-50">
+    <div class="bg-[#10131a] border border-amber-500/40 rounded-2xl max-w-md w-full overflow-hidden relative shadow-[0_0_30px_rgba(245,158,11,0.15)] p-6 space-y-6">
+      <button onclick="closeModal('admin-login-modal')" class="absolute right-4 top-4 bg-slate-800 text-slate-400 hover:bg-red-500 hover:text-white w-8 h-8 rounded-full flex items-center justify-center font-bold text-xs transition-all cursor-pointer">✕</button>
+
+      <div class="text-center space-y-1">
+        <div class="text-3xl">🛡️</div>
+        <h3 class="text-lg font-bold font-cyber text-amber-400">ADMINISTRATOR ACCESS</h3>
+        <p class="text-xs text-slate-500">ระบบเข้าสู่ระบบสำหรับผู้ดูแลระบบเท่านั้น</p>
+      </div>
+
+      <div id="admin-auth-error" class="hidden bg-red-500/10 border border-red-500/30 text-red-400 text-xs px-3 py-2 rounded-lg"></div>
+
+      <form onsubmit="handleAdminLogin(event)" class="space-y-4">
+        <div>
+          <label class="block text-xs font-cyber text-amber-400/80 mb-1">ADMIN USERNAME</label>
+          <input type="text" id="admin-login-user" required placeholder="admin" class="w-full bg-[#161b26] border border-amber-500/30 rounded-xl px-4 py-2.5 text-sm text-slate-100 focus:outline-none focus:border-amber-400">
+        </div>
+        <div>
+          <label class="block text-xs font-cyber text-amber-400/80 mb-1">ADMIN PASSWORD</label>
+          <div class="relative">
+            <input type="password" id="admin-login-pass" required placeholder="••••••••" class="w-full bg-[#161b26] border border-amber-500/30 rounded-xl px-4 py-2.5 pr-11 text-sm text-slate-100 focus:outline-none focus:border-amber-400">
+            <button type="button" onclick="togglePasswordVisibility('admin-login-pass', this)" class="absolute right-1 top-1/2 -translate-y-1/2 text-amber-500/70 hover:text-amber-300 w-8 h-8 flex items-center justify-center cursor-pointer" title="แสดง/ซ่อนรหัสผ่าน">👁️</button>
+          </div>
+        </div>
+        <button type="submit" id="admin-login-submit" class="w-full bg-gradient-to-r from-amber-500 to-amber-600 hover:from-amber-400 hover:to-amber-500 text-black font-bold py-3 rounded-xl font-cyber text-sm transition-all shadow-[0_0_15px_rgba(245,158,11,0.3)] cursor-pointer">
+          AUTHENTICATE ADMIN
+        </button>
+        <p class="text-[11px] text-slate-500 text-center font-cyber">🔑 โหมด Google Sheet: สมัครสมาชิกด้วยชื่อผู้ใช้ "admin" จะได้สิทธิ์ Admin อัตโนมัติ<br>โหมด Local (ไม่มี backend)</p>
+      </form>
+    </div>
+  </div>
+
+  <!-- Detail Modal -->
+  <div id="detail-modal" class="hidden fixed inset-0 bg-black/85 backdrop-blur-md flex items-center justify-center p-4 z-50">
+    <div class="bg-[#10131a] border border-slate-800 rounded-2xl max-w-lg w-full overflow-hidden relative shadow-2xl max-h-[90vh] flex flex-col">
+      <div class="h-48 relative shrink-0">
+        <img id="modal-img" src="" class="w-full h-full object-cover object-center" />
+        <div id="modal-glow" class="absolute inset-0 bg-gradient-to-t via-[#10131a]/60 to-transparent"></div>
+        <div class="absolute inset-0 bg-gradient-to-t from-[#10131a] to-transparent"></div>
+        <button onclick="closeModal('detail-modal')" class="absolute right-4 top-4 bg-red-500/20 text-red-400 border border-red-500/30 hover:bg-red-500 hover:text-white w-9 h-9 rounded-full flex items-center justify-center font-bold text-sm shadow-lg transition-all cursor-pointer z-10">✕</button>
+        <div class="absolute left-6 bottom-3 z-10">
+          <span id="modal-tag" class="text-[10px] bg-[#00ff66]/10 text-[#00ff66] border border-[#00ff66]/20 px-2 py-0.5 rounded font-cyber uppercase tracking-wider">ERA</span>
+          <h3 id="modal-title" class="text-2xl font-black mt-1 text-white tracking-wide">Kamen Rider Name</h3>
+        </div>
+      </div>
+
+      <div class="p-6 space-y-5 overflow-y-auto flex-1">
+        
+        <div>
+          <span class="text-[10px] text-slate-500 uppercase tracking-widest font-cyber block mb-1">รายละเอียดประวัติ</span>
+          <p id="modal-bio" class="text-xs sm:text-sm text-slate-300 font-light leading-relaxed"></p>
+        </div>
+        <div class="pt-3 border-t border-slate-900 text-xs">
+          <span class="text-slate-500 block text-[10px] font-cyber uppercase">USER / ผู้แปลงร่าง</span>
+          <span id="modal-user" class="text-slate-200 font-semibold text-sm"></span>
+        </div>
+        <div class="pt-4 border-t border-slate-900">
+          <span class="text-[10px] text-slate-500 uppercase tracking-widest font-cyber block mb-2">ร่างอัปเกรด</span>
+          <div id="modal-forms" class="flex flex-wrap gap-2"></div>
+        </div>
+
+        <!-- Theme Song -->
+        <div class="pt-4 border-t border-slate-900">
+          <span class="text-[10px] text-slate-500 uppercase tracking-widest font-cyber block mb-2">🎵 เพลงประจำตัว</span>
+          <span id="modal-song" class="text-slate-200 font-semibold text-sm block"></span>
+        </div>
+
+        <!-- ปุ่มซื้อเข็มขัด Shopee -->
+        <div class="pt-4 border-t border-slate-900">
+          <span class="text-[10px] text-slate-500 uppercase tracking-widest font-cyber block mb-2">🛍️ ช็อปสินค้า</span>
+          <a id="modal-shopee-btn" href="#" target="_blank" rel="noopener noreferrer"
+            class="flex items-center justify-center gap-2 w-full rounded-xl py-3 px-4 font-bold font-cyber text-sm text-white transition-all cursor-pointer"
+            style="background: linear-gradient(135deg, #ee4d2d, #ff6633); box-shadow: 0 0 18px rgba(238,77,45,0.35);"
+            onmouseover="this.style.boxShadow='0 0 28px rgba(238,77,45,0.6)'"
+            onmouseout="this.style.boxShadow='0 0 18px rgba(238,77,45,0.35)'">
+            <svg width="20" height="20" viewBox="0 0 40 40" fill="none" xmlns="http://www.w3.org/2000/svg">
+              <circle cx="20" cy="20" r="20" fill="white"/>
+              <path d="M20 8C15.03 8 11 12.03 11 17c0 2.97 1.43 5.6 3.63 7.26L13 30h14l-1.63-5.74C27.57 22.6 29 19.97 29 17c0-4.97-4.03-9-9-9zm0 2c3.87 0 7 3.13 7 7 0 2.56-1.37 4.8-3.41 6.05l-.59.36.5 1.59H17.5l.5-1.59-.59-.36C15.37 21.8 14 19.56 14 17c0-3.87 3.13-7 6-7z" fill="#ee4d2d"/>
+            </svg>
+            🛒 ซื้อเข็มขัด <span id="modal-shopee-name" class="truncate max-w-[160px]"></span> บน Shopee
+          </a>
+        </div>
+
+      </div>
+    </div>
+  </div>
+
+  <!-- Admin Modal -->
+  <div id="admin-form-modal" class="hidden fixed inset-0 bg-black/90 backdrop-blur-md flex items-center justify-center p-4 z-50 overflow-y-auto">
+    <div class="bg-[#10131a] border border-[#00ff66]/30 rounded-2xl max-w-xl w-full p-6 space-y-4 my-8 shadow-[0_0_30px_rgba(0,255,102,0.15)] relative">
+      <button onclick="closeModal('admin-form-modal')" class="absolute right-4 top-4 bg-slate-800 text-slate-400 hover:bg-red-500 hover:text-white w-8 h-8 rounded-full flex items-center justify-center font-bold text-xs transition-all cursor-pointer">✕</button>
+      
+      <h3 id="admin-modal-title" class="text-xl font-bold font-cyber text-[#00ff66] flex items-center gap-2">
+        <span>⚙️</span> จัดการข้อมูลไรเดอร์
+      </h3>
+
+      <form id="admin-rider-form" onsubmit="saveRider(event)" class="space-y-4 text-xs">
+        <input type="hidden" id="admin-rider-id">
+        
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <div>
+            <label class="block text-slate-400 mb-1 font-cyber">ชื่อไรเดอร์ *</label>
+            <input type="text" id="admin-name" required placeholder="เช่น Kamen Rider Agito" class="w-full bg-[#161b26] border border-slate-800 rounded-xl px-3 py-2 text-slate-100 focus:border-[#00ff66]">
+          </div>
+          <div>
+            <label class="block text-slate-400 mb-1 font-cyber">ผู้แปลงร่าง *</label>
+            <input type="text" id="admin-user" required placeholder="เช่น Shoichi Tsugami" class="w-full bg-[#161b26] border border-slate-800 rounded-xl px-3 py-2 text-slate-100 focus:border-[#00ff66]">
+          </div>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <div>
+            <label class="block text-slate-400 mb-1 font-cyber">ยุค (ERA) *</label>
+            <select id="admin-era" required class="w-full bg-[#161b26] border border-slate-800 rounded-xl px-3 py-2 text-slate-100 focus:border-[#00ff66]">
+              <option value="showa">Showa</option>
+              <option value="heisei1">Heisei Phase 1</option>
+              <option value="heisei2">Heisei Phase 2</option>
+              <option value="reiwa">Reiwa</option>
+            </select>
+          </div>
+          <div>
+            <label class="block text-slate-400 mb-1 font-cyber">ปี ค.ศ. (YEAR) *</label>
+            <input type="number" id="admin-year" required placeholder="เช่น 2001" class="w-full bg-[#161b26] border border-slate-800 rounded-xl px-3 py-2 text-slate-100 focus:border-[#00ff66]">
+          </div>
+        </div>
+
+        <div>
+          <label class="block text-slate-400 mb-1 font-cyber">URL รูปภาพ *</label>
+          <input type="url" id="admin-img" required placeholder="https://..." class="w-full bg-[#161b26] border border-slate-800 rounded-xl px-3 py-2 text-slate-100 focus:border-[#00ff66]">
+        </div>
+
+        <div>
+          <label class="block text-slate-400 mb-1 font-cyber">ชื่อเพลงเปิด (Theme Song)</label>
+          <input type="text" id="admin-song-title" placeholder="เช่น Let's Go!! Rider Kick" class="w-full bg-[#161b26] border border-slate-800 rounded-xl px-3 py-2 text-slate-100 focus:border-[#00ff66]">
+        </div>
+
+        <div>
+          <label class="block text-slate-400 mb-1 font-cyber">URL ไฟล์เสียง (Theme Song Audio)</label>
+          <input type="url" id="admin-song-url" placeholder="https://..." class="w-full bg-[#161b26] border border-slate-800 rounded-xl px-3 py-2 text-slate-100 focus:border-[#00ff66]">
+          <p class="text-[10px] text-slate-500 mt-1">ใส่ URL ของไฟล์เสียง MP3 หรือ audio format อื่น</p>
+        </div>
+
+        <div>
+          <label class="block text-slate-400 mb-1 font-cyber">ประวัติสังเขป *</label>
+          <textarea id="admin-bio" rows="3" required placeholder="อธิบายเรื่องราว..." class="w-full bg-[#161b26] border border-slate-800 rounded-xl px-3 py-2 text-slate-100 focus:border-[#00ff66]"></textarea>
+        </div>
+
+        <div>
+          <label class="block text-slate-400 mb-1 font-cyber">ร่างต่อสู้ (ใส่เครื่องหมายจุลภาค , คั่น)</label>
+          <input type="text" id="admin-forms" placeholder="Ground, Storm, Flame, Trinity" class="w-full bg-[#161b26] border border-slate-800 rounded-xl px-3 py-2 text-slate-100 focus:border-[#00ff66]">
+        </div>
+
+        <div class="flex justify-end gap-2 pt-3 border-t border-slate-800">
+          <button type="button" onclick="closeModal('admin-form-modal')" class="px-4 py-2 rounded-xl bg-slate-800 text-slate-300 font-cyber cursor-pointer">ยกเลิก</button>
+          <button type="submit" class="px-6 py-2 rounded-xl bg-[#00ff66] hover:bg-[#00cc52] text-black font-bold font-cyber cursor-pointer">บันทึกข้อมูล</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <script>
+    const defaultDatabase = [
+  {
+    id: "1",
+    era: "showa",
+    name: "Kamen Rider 1 (คาเมนไรเดอร์ หมายเลข 1)",
+    user: "Takeshi Hongo (ฮงโก ทาเคชิ)",
+    year: 1971,
+    color: "from-emerald-600",
+    img: "https://cdnb.artstation.com/p/assets/images/images/047/538/437/large/thosze-reeb-kamen-rider-1-art-beta.jpg?1647854536",
+    bio: "นักศึกษาคณะวิทยาศาสตร์ มหาวิทยาลัยโจนัน มีไอคิวถึง 600 ถูกองค์กรช็อคเกอร์ลักพาตัวไปดัดแปลงเป็นไซบอร์กเพื่อใช้ครองโลก แต่หนีออกมาได้ก่อนถูกล้างสมอง และสาบานว่าจะสู้กับช็อคเกอร์เพื่อปกป้องมนุษย์ชาติ",
+    forms: ["ร่างแรก", "ร่างใหม่ (New Kamen Rider 1)"],
+    themeSong: "Let's Go!! Rider Kick - Hiroshi Fujioka"
+  },
+  {
+    id: "2",
+    era: "showa",
+    name: "Kamen Rider 2 (คาเมนไรเดอร์ หมายเลข 2)",
+    user: "Hayato Ichimonji (อิจิมอนจิ ฮายาโตะ)",
+    year: 1971,
+    color: "from-teal-600",
+    img: "https://inwfile.com/s-cq/n2h5i5.jpg",
+    bio: "ตากล้องฟรีแลนซ์ผู้ยึดมั่นในความถูกต้อง ถูกองค์กรช็อคเกอร์ดัดแปลงร่างกายเพื่อนำมาจัดการกับฮงโก ทาเคชิ แต่ฮงโกได้เข้ามาช่วยไว้ทันก่อนถูกล้างสมอง ทั้งสองจึงร่วมมือกันต่อสู้ในฐานะดับเบิลไรเดอร์",
+    forms: ["ร่างแรก", "ร่างใหม่ (New Kamen Rider 2)"],
+    themeSong: "Rider Action - Masato Shimon"
+  },
+  {
+    id: "3",
+    era: "showa",
+    name: "Kamen Rider V3 (คาเมนไรเดอร์ V3)",
+    user: "Shiro Kazami (คาซามิ ชิโร่)",
+    year: 1973,
+    color: "from-red-600",
+    img: "https://static.wikia.nocookie.net/kamenrider/images/0/04/V3_in_Super-1_movie.jpg/revision/latest/scale-to-width-down/985?cb=20231129231621",
+    bio: "รุ่นน้องในมหาวิทยาลัยของฮงโก ทาเคชิ ครอบครัวของเขาถูกองค์กรเดสตรอนสังหารอย่างโหดเหี้ยม เขาขอร้องให้ไรเดอร์ 1 และ 2 ดัดแปลงร่างกายให้เพื่อแก้แค้น จนกลายเป็นคาเมนไรเดอร์ V3 ผู้มีพลังและความสามารถพิเศษ 26 อย่าง",
+    forms: ["Base Form"],
+    themeSong: "Tatakae! Kamen Rider V3 - Hiroshi Miyauchi"
+  },
+  {
+    id: "4",
+    era: "showa",
+    name: "Riderman (ไรเดอร์แมน)",
+    user: "Joji Yuki (ยูกิ โจจิ)",
+    year: 1973,
+    color: "from-orange-600",
+    img: "https://static.wikia.nocookie.net/kamenrider/images/1/13/Riderman_in_Skyrider_28.jpg/revision/latest/scale-to-width-down/340?cb=20181002163516",
+    bio: "อดีตนักวิทยาศาสตร์ฝีมือดีขององค์กรเดสตรอน ถูกนายพลทวารศัตรูใส่ร้ายจนโดนลงโทษด้วยการถ่วงน้ำกรดจนแขนขวาขาด เขาหนีออกมาได้ด้วยการช่วยเหลือของเพื่อนร่วมงาน และดัดแปลงแขนกลอเนกประสงค์ (Cassette Arm) ขึ้นมาต่อสู้",
+    forms: ["Rope Arm", "Power Arm", "Net Arm", "Sickle Arm", "Drill Arm"],
+    themeSong: "Riderman ga Yuku - Masato Shimon"
+  },
+  {
+    id: "5",
+    era: "showa",
+    name: "Kamen Rider X (คาเมนไรเดอร์ X)",
+    user: "Keisuke Jin (จิน เคย์สุเกะ)",
+    year: 1974,
+    color: "from-cyan-600",
+    img: "https://www.metalbridges.com/wp-content/uploads/2024/03/S.H.Figuarts-Shinkocchou-Seihou-KAMEN-RIDER-X-8.jpg",
+    bio: "ลูกชายของศาสตราจารย์จิน คิโอตาโร่ ถูกองค์กร G.O.D. ทำร้ายจนบาดเจ็บสาหัสพร้อมกับพ่อ ก่อนเสียชีวิตพ่อของเขาได้ทำการดัดแปลงเคย์สุเกะให้กลายเป็นมนุษย์ดัดแปลงดำน้ำลึก 'ไคซอร์ก' (Kaizorg) เพื่อต่อสู้กับองค์กรชั่วร้าย",
+    forms: ["Base Form"],
+    themeSong: "Set Up! Kamen Rider X - Ichirou Mizuki"
+  },
+  {
+    id: "6",
+    era: "showa",
+    name: "Kamen Rider Amazon (คาเมนไรเดอร์ อเมซอน)",
+    user: "Daisuke Yamamoto (ยามาโมโตะ ไดสึเกะ)",
+    year: 1974,
+    color: "from-green-600",
+    img: "https://m.media-amazon.com/images/S/pv-target-images/e626cfbce39fa709dbcc2410ab8441604709eae6482aac962c963379fc2b2551._SX1080_FMjpg_.jpg",
+    bio: "เด็กหนุ่มชาวญี่ปุ่นผู้รอดชีวิตจากเหตุการณ์เครื่องบินตกในป่าอเมซอนและเติบโตท่ามกลางสัตว์ป่า เมื่อองค์กรเกดด้อนบุกรุก ผู้เฒ่าบาโก้จึงได้ผ่าตัดสลัก 'กำไลจีกี' ไว้ที่แขนของเขา และส่งตัวกลับมาญี่ปุ่นเพื่อต่อสู้",
+    forms: ["Base Form"],
+    themeSong: "Amazon Rider Koko ni Ari - Masato Shimon"
+  },
+  {
+    id: "7",
+    era: "showa",
+    name: "Kamen Rider Stronger (คาเมนไรเดอร์ สตรองเกอร์)",
+    user: "Shigeru Jo (โจ ชิเกรุ)",
+    year: 1975,
+    color: "from-amber-600",
+    img: "https://static.wikia.nocookie.net/kamenrider/images/6/6e/Stronger_in_Super-1_movie.jpg/revision/latest/scale-to-width-down/985?cb=20231129231804",
+    bio: "ชายหนุ่มที่ยอมให้องค์กรแบล็คซาตานผ่าตัดดัดแปลงตนเองเป็นมนุษย์ไฟฟ้า เพื่อหาทางแก้แค้นให้กับเพื่อนรักที่ถูกองค์กรจับไปฆ่า เขาสามารถหลบหนีออกมาและต่อสู้ในฐานะคาเมนไรเดอร์สตรองเกอร์",
+    forms: ["Base Form", "Charge Up"],
+    themeSong: "Kamen Rider Stronger no Uta - Ichirou Mizuki"
+  },
+  {
+    id: "8",
+    era: "showa",
+    name: "Skyrider (สกายไรเดอร์ / คาเมนไรเดอร์)",
+    user: "Hiroshi Tsukuba (สึคุบะ ฮิโรชิ)",
+    year: 1979,
+    color: "from-emerald-700",
+    img: "https://static.wikia.nocookie.net/kamenrider/images/f/f2/Skyrider_in_RX_41.jpg/revision/latest/scale-to-width-down/340?cb=20181002180144",
+    bio: "นักร่อนเวหาที่พยายามช่วยชีวิตด็อกเตอร์เคอิโดะจากการถูกองค์กรนีโอช็อคเกอร์ทำร้ายจนตนเองบาดเจ็บสาหัส ด็อกเตอร์จึงผ่าตัดดัดแปลงเขาเป็นมนุษย์ดัดแปลงที่สามารถเหาะบนท้องฟ้าได้ด้วยพลัง Sail-Sailing",
+    forms: ["Base Form", "Power Up"],
+    themeSong: "Moero! Kamen Rider - Ichirou Mizuki"
+  },
+  {
+    id: "9",
+    era: "showa",
+    name: "Kamen Rider Super-1 (คาเมนไรเดอร์ ซูเปอร์-1)",
+    user: "Kazuya Ooki (โอกิ คาสึยะ)",
+    year: 1980,
+    color: "from-blue-900",
+    img: "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcTwoQn4M6ez6o5T0OgeVzx_XvGSVrK9pUJ4Ty7BFdZRwCpXVzp2ECEKyeA&s=10",
+    bio: "นักบินอวกาศผู้สมัครใจเข้ารับการดัดแปลงร่างกายเพื่อโปรเจกต์พัฒนาอวกาศของสถาบันวิจัยในอเมริกา มีจุดเด่นคือถุงมือ 'Five Hands' 5 รูปแบบ และวิชากังฟูมวยจีนคันเมอิริว",
+    forms: ["Super Hands (ถุงมือเงิน)", "Elec Hands (ถุงมือไฟฟ้า)", "Hot/Cold Hands (ถุงมือความร้อน/เย็น)", "Power Hands (ถุงมือทรงพลัง)", "Radar Hands (ถุงมือเรดาร์)"],
+    themeSong: "Kamen Rider Super-1 - Shinsuke Takada"
+  },
+  {
+    id: "10",
+    era: "showa",
+    name: "Kamen Rider ZX",
+    user: "Ryo Murasame (มุราซาเมะ เรียว)",
+    year: 1984,
+    color: "from-red-700",
+    img: "https://static.wikia.nocookie.net/kamenrider/images/8/8e/ZX_%28Let%27s_Go_Kamen_Riders%29.jpg/revision/latest/scale-to-width-down/985?cb=20190725140037",
+    bio: "นักบินที่ถูกจักรวรรดิบาดันจับตัวไปดัดแปลงเป็นไซบอร์กนินจาหลังจากเครื่องบินตกในอเมซอน ต่อมาได้สติกลับคืนมาจากอุบัติเหตุและได้รับการเตือนสติจากรุ่นพี่ไรเดอร์ทั้ง 9 คน จึงหันกลับมาร่วมมือต่อสู้กับบาดัน",
+    forms: ["Base Form"],
+    themeSong: "Dragon Road - Akira Kushida"
+  },
+  {
+    id: "11",
+    era: "showa",
+    name: "Kamen Rider BLACK (คาเมนไรเดอร์ แบล็ค)",
+    user: "Kotaro Minami (มินามิ โคทาโร่)",
+    year: 1987,
+    color: "from-neutral-700",
+    img: "https://occ-0-8407-116.1.nflxso.net/dnm/api/v6/E8vDc_W8CLv7-yMQu8KMEC7Rrr8/AAAABWG-lZurNqVUJ0wcNiYyIFCWSdvoIJmOt8Jad4n8EFe8BFi5wO8UFbmlYDs1GVUTL2SBgNKqX6M7zfX7nBId07Bx7X3GaiS0TI3x.jpg?r=f33",
+    bio: "สองทารกชายที่เกิดในคืนสุริยคราส ได้เติบโตมาเป็นผู้ถูกเลือกในฐานะ ราชันย์แห่งศตวรรษ ซึ่งมีเพียงคนเดียวเท่านั้นที่จะกลายเป็น ราชันย์แห่งการสร้างสรรค์ แต่จะเป็นใครระหว่าง มินามิ โคทาโร่ และ อาคิซึกิ โนบุฮิโกะทั้งคู่มีชะตากรรมต้องถูกผ่าตัดดัดแปลงร่างกาย ให้เป็นสุดยอดนักรบ แบล็คซัน (โคทาโร่) และ ชาโดว์มูน (โนบุฮิโกะ) จากน้ำมือของพวก โกลกอม เผ่าปีศาจที่แผ่ขยายอิทธิพลไปทั่ว โดยหวังจะครองโลก แต่โคทาโร่หลบหนีออกมาได้ก่อนจะถูกล้างสมอง และจิตใจของมนุษย์ ด้วยความแค้นที่มีเขาจึงใช้พลังมหาศาลที่ได้มา เข้าต่อกรกับองค์การโกลกอมที่นำโดย สามมหาสังฆราช การต่อสู้อันโดดเดี่ยวของชายหนุ่มผู้รักความยุติธรรม เริ่มขึ้นจากตรงนี้",
+    forms: ["BLACK"],
+    themeSong: "Kamen Rider BLACK - Tetsuo Kurata"
+  },
+  {
+    id: "12",
+    era: "showa",
+    name: "Kamen Rider BLACK RX (คาเมนไรเดอร์ แบล็ค RX)",
+    user: "Kotaro Minami (มินามิ โคทาโร่)",
+    year: 1988,
+    color: "from-green-700",
+    img: "https://m.media-amazon.com/images/S/pv-target-images/b732138eefeb1289f7721b957256d1518d1796d0d9a366c74858b552c5bb2f16.jpg",
+    bio: "เวลาได้ล่วงเลยมา 5 ปี หลังจากที่องค์กร โกลกอม ล่มสลายไป โลกกลับมาสงบสุข มินามิ โคทาโร่ หรือ คาเมนไรเดอร์ BLACK ก็ได้ใช้ชีวิตแบบปกติชนทั่วไป เขารับงานเป็นนักบินเฮลิคอปเตอร์รับจ้าง ของตระกูลซาฮาระ ในขณะที่ทำหน้าที่นั้นเองโคทาโร่ไปพบกับกลุ่มปิศาจจาก จักรวรรดิ์ไครซิส ที่ปรากฏตัว และลักพาตัวโคทาโร่ไปยังอวกาศ โดยบังคับให้โคทาโร่ยอมสวามิภักดิ์ต่อไครซิส แน่นอนว่าโคทาโร่ปฏิเสธ จึงถูกพวกไครซิสเปิดฉากโจมตีทันที แต่ระบบแปลงร่างของเขาถูกทำลายไปก่อนจะต่อสู้ ทว่าระหว่างที่ถูกปล่อยให้ล่องลอยไปในอวกาศ ร่างของโคทาโร่ต้องแสงอาทิตย์ ทำให้คิงสโตนก่อปาฏิหาริย์ ส่งผลให้โคทาโร่กำเนิดใหม่อีกครั้งในฐานะบุตรแห่งดวงอาทิตย์ คาเมนไรเดอร์ BLACK RX",
+    forms: ["RX", "Robo Rider", "Bio Rider"],
+    themeSong: "Kamen Rider BLACK RX - Takayuki Miyauchi"
+  },
+  {
+    id: "13",
+    era: "showa",
+    name: "Shin Kamen Rider (ชิน คาเมนไรเดอร์)",
+    user: "Shin Kazamatsuri (คาซามาตสึริ ชิน)",
+    year: 1992,
+    color: "from-emerald-900",
+    img: "https://static.wikia.nocookie.net/kamenrider/images/a/ab/Shin_Profile.png/revision/latest?cb=20191005172130",
+    bio: "ถูกดัดแปลงระดับพันธุกรรมให้กลายเป็นไซบอร์กชีวภาพ (Biological Cyborg) มีลักษณะการต่อสู้ดิบโหด สมจริง และถ่ายทอดอารมณ์ความเจ็บปวดของมนุษย์ดัดแปลง",
+    forms: ["Level 3 Mutant"],
+    themeSong: "Shin Kamen Rider Main Theme - Ryudo Uzaki"
+  },
+  {
+    id: "14",
+    era: "showa",
+    name: "Kamen Rider ZO (คาเมนไรเดอร์ ZO)",
+    user: "Masaru Aso (อาโซ มาซารุ)",
+    year: 1993,
+    color: "from-teal-800",
+    img: "https://m.media-amazon.com/images/M/MV5BMzZjY2RiZjQtYTk4OC00NzE5LWI5M2UtOTk4MDNlMzZjOGFmXkEyXkFqcGc@._V1_.jpg",
+    bio: "อาโซ มาซารุ เป็นผู้ช่วยในการทดลองมนุษย์พันธุกรรมตั๊กแตน ของ ดร.โมชิซูกิ นักวิทยาศาสตร์วิปลาส และมาซารุก็ถูก ดร. จับไปทำการทดลองฉีด DNA ตั๊กแตนใส่ร่างกาย ทำให้เขากลายเป็น มาสค์ไรเดอร์ ZO ต่อมา มาซารุได้หลบหนีไปจำศีลอยู่ในป่าลึก ส่วน ดร.โมชิซูกิ ก็ทำการทดลองต่อไป เพราะยังไม่พอใจในตัวของ ZO ซึ่งยังไม่สมบูรณ์แบบอย่างที่คาดหวัง และในที่สุดเขาก็ได้สร้างผลงานชิ้นใหม่ขึ้นในเวลาต่อมา นั่นคือ โดรัส หรือที่เรียกกันว่าสิ่งมีชีวิตทดลอง นีโอ มันได้รับการปรับปรุงโดยตัดจุดอ่อนที่ ZO มีออกไป นั่นคือ ความเป็นมนุษย์ แต่ร่างกายของโดรัสก็ยังพัฒนาไม่ถึงขีดสุด แม้ว่าจะสมบูรณ์แบบแล้วก็ตาม มันจึงออกตามล่าลูกชายดร.โมชิซูกิ ซึ่งก็คือ ฮิโรชิ ดร.โมชิซูกิ เห็นท่าไม่ดี จึงรีบปลุก ZO ที่จำศีลอยู่ในป่าขึ้นมา เพื่อปกป้องฮิโรชิ ทำให้ ZO เข้าต่อสู้เพื่อช่วยเหลือฮิโรชิ ทว่า ZO ตกเป็นรองโดรัสซึ่งสมบูรณ์แบบกว่า แต่สุดท้ายเขาก็สามารถพุ่งชนโดรัสจนตกลงไปเบื้องล่าง มันโดนเหล็กแหลมเสียบทะลุท้อง จนหยุดเคลื่อนไหวไป ทว่าโดรัสที่ยังไม่ตายก็ได้ซ่อมแซมตัวเอง และสร้างมอนสเตอร์ลูกสมุนที่ร้ายกาจขึ้นมา 2 ตัว คือปิศาจแมงมุม และปิศาจค้างคาว พร้อมส่งไปตามล่า ZO กับ ฮิโรชิ หลังจากนั้น ZO ก็สามารถปราบปิศาจแมงมุมได้ แต่ปิศาจค้างคาวได้ปลอมตัวเป็น ดร. และจับตัวฮิโรชิไป ในการต่อสู้ครั้งสุดท้าย มาซารุได้ไล่ตามโดรัสมาจนกระทั่งถึงห้องแล็บลับ และพบกับ ดร. โมชิซูกิตัวจริงจนได้ ทันใดนั้น นีโอก็ปรากฏตัวขึ้นและกลายร่างเป็นโดรัส เข้าต่อสู้กับ ZO แต่ทว่าโดรัสได้ดูดกลืน ZO ทำให้ร่างกายของโดรัสเกิดการพัฒนาถึงขีดสุด เปลี่ยนเป็น เรดโดรัส ที่มีร่างกายสีแดง และทรงพลังมาก แต่สุดท้าย ZO ก็สามารถแยกตัวออกมาจากโดรัส โดยอาศัยจังหวะที่มันชะงักเพราะเสียงนาฬิกาของฮิโรชิ ตอนนั้นเอง ZO ที่สบโอกาสจึงใช้ท่าไม้ตาย ไรเดอร์คิก และทำลายโดรัสได้ในที่สุด ในตอนท้าย ฮิโรชิก็ได้กลับมาอาศัยอยู่กับพี่สาว ขณะที่มาซารุที่กำลังจะออกเดินทางต่อไป ฮิโรชิก็ได้บอกลาเขาว่า พี่ชาย ไรเดอร์ !!",
+    forms: ["Base Form"],
+    themeSong: "Ai ga Tomaranai - INFIX"
+  },
+  {
+    id: "15",
+    era: "showa",
+    name: "Kamen Rider J (คาเมนไรเดอร์ J)",
+    user: "Koji Segawa (เซงาวะ โคจิ)",
+    year: 1994,
+    color: "from-green-800",
+    img: "https://static.wikia.nocookie.net/kamenrider/images/5/50/J_%28Let%27s_Go_Kamen_Riders%29.jpg/revision/latest/scale-to-width-down/985?cb=20190725140449",
+    bio: "จักรวรรดิ์ฟ็อก อสูรร้ายจากห้วงอวกาศอันไกลโพ้น ซึ่งเคยมาเยือนโลกมนุษย์แล้วครั้งหนึ่งในยุคไดโนเสาร์ โดยการมาของมันเป็นสาเหตุการสูญพันธุ์ของไดโนเสาร์ กระทั่งมันได้กลับมาอีกครั้งในโลกยุคปัจจุบัน ด้วยเหตุที่มนุษย์ทำลายสิ่งแวดล้อมโลกจนเกิดมลพิษ ทำให้บรรยากาศเหมาะสมกับพวกมัน หมายที่จะทำลายล้างโลก เซงาวะ โคจิ ช่างถ่ายภาพอิสระ ได้พบกับ คานะ เด็กสาวที่เจอกันโดยบังเอิญในป่า คานะได้ถูกขุนพลแห่งฟ็อกทั้ง 3 ตามจับตัว เพื่อนำไปเป็นแม่พันธุ์ ในการขยายพันธุ์เหล่าอสูรแห่งฟ็อก โคจิได้เข้าต่อสู้กับเหล่าปิศาจ แต่กลับพลาดท่าถูกผลักตกสู่เหวลึก คานะจังจึงโดนจับไปในที่สุด ทว่าโคจิยังรอดชีวิต โดยมีเหล่ามนุษย์ใต้พิภพช่วยเขาไว้ และได้ทำการผ่าตัดร่างกายของโคจิให้กลายเป็น มาสค์ไรเดอร์ เจ นักรบผู้มีพลังแห่งธรรมชาติจากผืนโลก โคจิในร่าง เจ ได้บุกไปช่วยคานะถึงในร่างขนาดยักษ์ของฟ็อกมาเธอร์ และได้ต่อสู้กับทูตทั้ง 3 จนสามารถล้มเหล่าทูตได้ทั้งหมด และต้องเผชิญหน้ากับ ฟ็อกซ์มาเธอร์ ยานแม่ของพวกฟ็อกซ์ ที่มีความสูงถึง 80 เมตร เจจึงต้องใช้พลัง เจพาวเวอร์ โดยเป็นการเรียกพลังจากโลก มารวมกันที่ตนเอง จนสามารถขยายร่างกายให้สูงถึง 40 เมตร เพื่อเข้าต่อสู้กับฟ็อกมาเธอร์ และทำลายมันลงได้ในที่สุด",
+    forms: ["Base Form", "J Jumbo Formation"],
+    themeSong: "Just One Love - BY-SEXUAL"
+  },
+  {
+    id: "16",
+    era: "heisei1",
+    name: "Kamen Rider Kuuga (คาเมนไรเดอร์ คูกะ)",
+    user: "Yusuke Godai (โกได ยูสุเกะ)",
+    year: 2000,
+    color: "from-red-700",
+    img: "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcQLb6p6Fm4jZuKwtdQkcyH4bHblUrYyhxFthSdiXdgOpg&s=10",
+    bio: "ในอดีตอันไกลโพ้น มีชนเผ่าโบราณที่ชื่นชอบการฆ่าฟันชื่อว่า กุรอนกิ ออกอาละวาดและสังหารชาวรินโตะเป็นเกมกีฬา มีเพียงนักรบผู้หนึ่งที่ยืนหยัดต่อสู้ และสามารถปราบราชันย์แห่งกุรอนกิได้ จากนั้นนักรบคนนั้นก็ได้ใช้ร่างของตนเองผนึกราชันย์กุรอนกิ และหลับไหลอยู่ในโลงหินตั้งแต่นั้น จนเวลาล่วงเลยมานับศตวรรษ ต่อมาโบราณสถานนี้ก็ถูกค้นพบ โดยนักโบราณคดีที่ชื่อว่า ดร.นัตสึนามิ จังหวะเดียวกับที่ราชันย์แห่งกุรอนกิฟื้นคืนชีพกลับมาอีกครั้ง และได้ปลุกเหล่าปิศาจกุรอนกิขึ้นมาใหม่ ทีมสำรวจเคราะห์ร้ายจึงถูกสังหารจนเกลี้ยง วันรุ่งขึ้น โกได ยูสุเกะ ชายหนุ่มจากมหาวิทยาลัยโจนัน ก็ไปยังที่เกิดเหตุเพื่อเก็บข้อมูล เขาได้พบตำรวจนายหนึ่งชื่อ อิจิโจ คาโอรุ เขาได้นำของสิ่งหนึ่งรูปร่างคล้ายเข็มขัด ซึ่งพบในที่เกิดเหตุออกมา ทันทีที่ยูสุเกะได้เห็นเข็มขัดนั้น ภาพของนักรบโบราณ ที่ต่อสู้กับเหล่ากุรอนกิ ก็ผุดขึ้นในหัวของเขาโดยอัตโนมัติ จังหวะเดียวกันก็มีปิศาจตนหนึ่งบุกเข้ามาทำร้ายผู้คนในบริเวณนั้นพอดี ทำให้ยูสุเกะตัดสินใจสวมเข็มขัดเส้นนั้น ทว่าเข็มขัดกลับหายเข้าไปในร่างกายของเขา และเมื่อเขาพยายามจะต่อสู้กับปิศาจที่บุกเข้ามาทำร้ายผู้คน ณ ที่นั้น เข็มขัดนั้นก็ทำปฏิกิริยากับจิตใจเขา จนกระทั่งมันปรากฏออกมา และยูสุเกะ ก็พบความเปลี่ยนแปลงของร่างกายเขาขณะต่อสู้ บัดนี้ ตัวเขา ได้กลายเป็นนักรบที่เห็นในภาพนิมิตแล้ว ยูสุเกะจึงตั้งปณิธานว่าจะใช้พลังที่ได้มานี้ ต่อสู้เพื่อปกป้องรอยยิ้มของทุกคนให้ได้",
+    forms: ["Growing", "Mighty", "Dragon", "Pegasus", "Titan", "Amazing Mighty", "Ultimate"],
+    themeSong: "Kamen Rider Kuuga! - Masayuki Tanaka"
+  },
+  {
+    id: "17",
+    era: "heisei1",
+    name: "Kamen Rider Agito (คาเมนไรเดอร์ อากิโตะ)",
+    user: "Shoichi Tsugami (สึงามิ โชอิจิ)",
+    year: 2001,
+    color: "from-amber-600",
+    img: "https://blogger.googleusercontent.com/img/b/R29vZ2xl/AVvXsEjrkNb0TykyhksPDmQUkZ4YHPHmlSe4TmX86mfc36dLaf9rkLuOUJ78KR_A9QH1WgInXOwuwv0uy94aLGMPPm5NbCHnYYBv91409RWVzRn0UKKnm6mk_GLafwS8A7lMr9PXQjw3m8UoFPk/s1600/Kamen+Rider+Agito.jpg",
+    bio: "เกิดเหตุการณ์ประหลาด เมื่อมีสิ่งมีชีวิตที่ไม่สามารถระบุสายพันธุ์ได้ออกไล่ฆ่าคนอย่างลึกลับ ทางกรมตำรวจได้เรียกสิ่งมีชีวิตเหล่านั้นว่า อันโนน และทำการสร้างระบบ G3 ขึ้นเพื่อใช้ต่อต้านอันโนน โดยทำการคัดเลือก ฮิคาวะ มาโคโตะ วีรบุรุษจากเหตุการณ์เรืออากาสึกิล่มศจ.มิสุงิ โยชิฮิโกะ พบผู้ชายคนหนึ่งนอนสลบอยู่ตรงชายหาดหลังเหตุการณ์เรืออากสึกิล่ม ชายคนนี้ไม่มีความทรงจำใดๆเหลืออยู่เลยนอกจากซองจดหมายในกระเป๋าเสื้อจ่าหน้าไว้ว่า สึงามิ โชอิจิ จึงใช้ชื่อนั้นเป็นชื่อตนเองและอาศัยอยู่ในบ้านของ ศจ.โยชิฮิโกะ ซึ่งมี ไทจิลูกชาย และมานะ หลานสาว ซึ่งเป็นลูกสาวของพี่ชายของศจ.โยชิฮิโกะโชอิจิได้ค้นพบว่าตนเองมีความสามารถในการตรวจพบตัวตนของอันโนนและพบว่าตนเองสามารถแปลงร่างเป็นสิ่งที่เรียกว่าอากิโตะได้ ในขณะเดียวกันอาชิฮาร่า เรียวได้ค้นพบพลังแบบเดียวจึงได้ออกเดินทางตามหาอดีตของพ่อ ซึ่งเป็นหนึ่งในผู้โดยสารเรืออากาสึกิทั้ง 3 ต่างต่อสู้กับอันโนนและต้องไขปริศนาของอันโนนถึงเหตุผลที่ต้องฆ่ามนุษย์และเรืออากาสึกิ",
+    forms: ["Ground", "Storm", "Flame", "Trinity", "Burning", "Shining"],
+    themeSong: "Kamen Rider AGITO - Shinichi Ishihara"
+  },
+  {
+    id: "18",
+    era: "heisei1",
+    name: "Kamen Rider Ryuki (คาเมนไรเดอร์ ริวคิ)",
+    user: "Shinji Kido (คิโดะ ชินจิ)",
+    year: 2002,
+    color: "from-orange-600",
+    img: "https://m.media-amazon.com/images/S/pv-target-images/020b75f34ca15147d940663022e38d0a2972658c7c59fd98eb537079ca4550fc.png",
+    bio: "คิโดะ ชินจิ ชายหนุ่มช่างภาพผู้ใสซื่อ เขาทำงานให้กับสำนักข่าว ORE Journal โดยในแต่ละวันเขามักจะทำงานล้มเหลวเนื่องด้วยอุปสรรคนานาประการจนกระทั่งวันหนึ่งเขาได้บังเอิญเก็บกล่องปริศนาขึ้นมาจากคดีบุคคลหายสาบสูญคดีหนึ่ง ทำให้ชีวิตของชินจิต้องเปลี่ยนไป และเขาได้พบกับ อาคิยามะ เรน ชายหนุ่มผู้จริงจังกับชีวิต กำลังต่อสู้กับสัตว์ประหลาด ในมิเรอร์ เวิลด์ โลกกระจกที่ทุกอย่างเหมือนกับโลกที่เขาอาศัยหากแต่เพียงตัวอักษรจะตรงกับข้ามและไม่มีมนุษย์คนใดอาศัยอยู่ โดยที่มีหญิงสาวนาม คันซากิ ยุย ผู้ที่สามารถมองเห็นการต่อสู้ในมิเรอร์ เวิลด์ คอยดูการต่อสู้ของพวกเขา ทำให้ทั้ง3ต้องเผชิญกับการต่อสู้ที่สุดแสนจะคาดเดาชินจิที่ได้ก้าวเข้าสู่วิถีแห่งมาสค์ไรเดอร์ ไม่อาจสามารถหันหลังกลับไปได้และเมื่อรู้ว่าการต่อสู้ในมิเรอร์ เวิลด์นั้นเป็นการต่อสู้แบบ Battle Royal โดยผู้ที่มีชีวิตรอดเพียงหนึ่งเดียวจะสามารถขอพรในสิ่งที่ตนเองหวังเอาไว้ ยิ่งทำให้ชินจิต้องเอาชนะจากการต่อสู้ครั้งนี้พร้อมกับคำขอของเขาที่ต้องการให้โลกมีแต่สันติสุข ความสงบสุข",
+    forms: ["Blank", "Ryuki", "Ryuki Survive"],
+    themeSong: "Alive A life - Rica Matsumoto"
+  },
+  {
+    id: "19",
+    era: "heisei1",
+    name: "Kamen Rider Faiz (คาเมนไรเดอร์ ไฟซ์ 555)",
+    user: "Takumi Inui (อินุอิ ทาคุมิ)",
+    year: 2003,
+    color: "from-slate-600",
+    img: "https://en.megahobby.jp/cdn/shop/products/thumb_9b00b702-7b79-40a4-aea9-ac368d5dbe43_1024x.jpg?v=1568607814",
+    bio: "ในยุคที่โลกเต็มไปด้วยเทคโนโลยีล้ำสมัย กลับเกิดหายนะบางอย่างขึ้น บริษัท Smart Brain องค์กรยักษ์ใหญ่อันทรงอิทธิพล ได้ทำการทดลองผ่าตัดมนุษย์ ทำให้เกิดการกลายพันธุ์เป็น ออร์เฟน็อค สิ่งมีชีวิตรูปแบบใหม่ที่วิวัฒนาการจากมนุษย์เดิม มีความแข็งแกร่งกว่ามนุษย์ธรรมดา และมีลักษณะพิเศษของสิ่งมีชีวิตต่าง ๆ การจะกำจัดออร์เฟน็อคได้ จำเป็นต้องพึ่งพลังของเข็มขัดไฟซ์ ซึ่งผู้ที่ครอบครองในช่วงแรกคือ โซโนดะ มาริ ลูกสาวของอดีตประธานบริษัท Smart Brain แต่ด้วยร่างกายของเธอไม่สามารถเข้ากับระบบไฟซ์ได้ จึงทำให้เธอไม่สามารถใช้เข็มขัดเส้นนี้ต่อสู้กับเหล่าออร์เฟน็อคได้ ทว่าเธอบังเอิญไปพบกับ ทาคุมิ ชายหนุ่มผู้มุ่งตามหาความฝัน ด้วยนิสัยอันแสนซื่อ ตรงไปตรงมา และความเป็นห่วงเพื่อนมนุษย์ของชายผู้นี้ มาริจึงตัดสินใจมอบเข็มขัดไฟซ์ให้ทาคุมิ เพื่อใช้มันกำราบเหล่าออร์เฟน็อค ทั้งสองจะต้องพบเจอกับปัญหา และอุปสรรคอีกมากมาย จนกว่าจะปกป้องโลกใบนี้ให้พ้นจากเงื้อมมือออร์เฟนอค",
+    forms: ["Base Form", "Axel Form", "Blaster Form"],
+    themeSong: "Justiφ's - ISSA"
+  },
+  {
+    id: "20",
+    era: "heisei1",
+    name: "Kamen Rider Blade (คาเมนไรเดอร์ เบลด)",
+    user: "Kazuma Kenzaki (เคนซากิ คาซุมะ)",
+    year: 2004,
+    color: "from-blue-700",
+    img: "https://www.metalbridges.com/wp-content/uploads/2022/06/FIGURE-RISE-STANDARD-KAMEN-RIDER-BLADE-1.jpg",
+    bio: "ในโลกของเรามีสิ่งมีชีวิตอมตะที่เรียกว่า อันเดด อยู่ 53 ตน เมื่อ 10,000 ปีก่อน อันเดดทั้ง 53 ตนได้ต่อสู้กันเพื่อหาสิทธิ์การเป็นเผ่าพันธุ์ที่ปกครองโลกนี้ โดยผู้แพ้จะถูกผนึกศิลาผนึกไว้เป็นการ์ด ในท้ายที่สุดฮิวแมนอันเดดหรือมนุษย์ ก็เป็นผู้ชนะในศึกครั้งนั้นและทำให้เผ่าพันธุ์มนุษย์เป็นผู้ถือสิทธิ์ครองโลกนี้10,000 ปีต่อมาจนถึงปัจจุบันองค์กรB.O.A.R.D.ซึ่งได้ทำการวิจัยเกี่ยวกับเรื่องของอันเดด วันหนึ่งฮิโรเสะ โยชิโตะ ผู้ได้สูญเสียภรรยาไปได้ทำการปลดผนึกอันเดดเกือบทั้งหมด เพื่อศึกษาหาความลับของชีวิตอมตะ ทางB.O.A.R.D.จึงได้ทำการสร้างระบบไรเดอร์ซิสเต็มขึ้นเพื่อใช้พลังของอันเดดในการผนึกเหล่าอันเดดลงในการ์ดอีกครั้ง",
+    forms: ["Ace Form", "Jack Form", "King Form"],
+    themeSong: "ROUND ZERO~BLADE BRAVE - Nanase Aikawa"
+  },
+  {
+    id: "21",
+    era: "heisei1",
+    name: "Kamen Rider Hibiki (คาเมนไรเดอร์ ฮิบิกิ)",
+    user: "Hitoshi Hidaka (ฮิดากะ ฮิโตชิ)",
+    year: 2005,
+    color: "from-indigo-700",
+    img: "https://i.redd.it/who5y2ol68g81.jpg",
+    bio: "เรื่องราวของเหล่าผู้ฝึกตนในวิถีของอสูรหรือที่คนในยุคปัจจุบันมักจะรู้จักกันในชื่อของไรเดอร์ ทั้งที่มีตัวตนอยู่จริงแต่กลับมีน้อยคนนักที่จะได้เห็นตัวจริงโดยมีจุดเริ่มต้นมาตั้งแต่ในสมัยอดีตกาลที่มนุษย์ยังคงโง่เขลาและวาดกลัวต่อปิศาจหรือที่เรียกกันว่ามากาโม่จึงจำเป็นที่จะต้องนำหญิงสาวมาเป็นเครื่องสังเวยแก่โอโรจิ (อสูรกายขนาดยักษ์รูปร่างหน้าตาคล้ายมังกรจีนหน้าตาดุร้าย ว่ายน้ำได้รวดเร็วสามารถลอยตัวบินอยู่กลางอากาศนอกจากนี้ยังพ่นไฟออกมาจากปากได้) โดยในการสังเวยนั้นจะต้องเป็นหญิงสาวที่ปิศาจได้ตีตราสัญลักษณ์ไว้ที่กลางฝ่ามือหากถึงเวลาที่กำหนดแล้วยังไม่ส่งตัวหญิงสาวคนนั้นมาเป็นเครื่องสังเวยเจ้าหล่อนก็จะเจ็บป่วยล้มตายไปในที่สุดด้วยระยะเวลาอันสั้น ส่วนการสังเวยในสมัยโบราณก็เพื่อเป็นการแสดงถึงความเคารพและการสยบต่อปิศาจ หากปิศาจพอใจก็จะไม่มารพกวนมนุษย์นั่นเอง นักรบอสูรเดิมทีก็เป็นเพียงแค่คนธรรมดาที่ฝึกตน และดำเนินชีวิตไปในวิถีของอสูรเท่านั้น จนกระทั่งมีผู้ที่สามารถบรรลุเปลี่ยนแปลงรูปร่างของตนเองไปเป็นนักรบอสูรอย่างเต็มตัวด้วยวิชาการรวมสมาธิและจิตแปลงร่างโดยใช้เสียงเป็นตัวกำหนดจิตปล่อยพลังอสูร (ชึ่งต่อมาเข้าใจว่าเพื่อที่จะพกพาง่ายจึงใช้เป็นส้อมเสียงเป็นตัวกำเนิดเสียงก่อนที่จะพัฒนาไปตามรูปแบบการใช้วิชาของนักรบอสูรแขนงต่าง ๆ",
+    forms: ["Hibiki", "Hibiki Kurenai", "Armed Hibiki"],
+    themeSong: "Kagayaki - Toshihiko Sahashi"
+  },
+  {
+    id: "22",
+    era: "heisei1",
+    name: "Kamen Rider Kabuto (คาเมนไรเดอร์ คาบูโตะ)",
+    user: "Souji Tendou (เทนโด โซจิ)",
+    year: 2006,
+    color: "from-rose-600",
+    img: "https://i0.wp.com/anmtv.com.br/wp-content/uploads/2026/04/Kabuto-1.jpg?fit=600%2C300&ssl=1",
+    bio: "ในปี 1999 อุกกาบาตตกสู่โลก โดยสถานที่ที่อุกกาบาตตกลงมา คือ เมืองชิบูย่า มหานครโตเกียว สิ่งที่มาพร้อมกับอุกกาบาตนั่นคือ มนุษย์ต่างดาว องค์กร ZECT ได้เรียกขานสิ่งเหล่านั้นว่า “ เวิร์ม ”เวิร์มมีความสามารถที่น่าสะพรึงกลัวและมิอาจคาดเดาได้ พวกเวิร์มมีจุดมุ่งหมายที่จะเข้ามาอยู่แทนที่มนุษย์บนโลกให้หมด พวกมันจึงทำการลอกแบบมนุษย์ที่มันพบ และสังหารต้นแบบทิ้ง และทำการสวมรอยเป็นคนๆนั้นต่อไปเมื่อองค์กร ZECT ล่วงรู้ความเคลื่อนไหวของเวิร์ม จึงคิดค้นระบบต่อต้านเวิร์ม ที่เรียกว่า “มาสค์ไรเดอร์ ซิสเต็ม” ขึ้นมา เพื่อที่ต่อกรและไล่ล่าเวิร์มในขณะเดียวกัน คากามิ อาราตะ ชายหนุ่มผู้เรียบง่าย ได้พบเจอกับ เท็นโด โซจิ ชายหนุ่มปริศนาผู้มาพร้อมกับคาบูโตะ เซ็กเตอร์ การปรากฏตัวขึ้นท่ามกลางการต่อสู้ของ ZECT และ เวิร์ม ของเท็นโด และการก้าวย่างสู่การต่อสู้ของคากามิ ทำให้ทั้ง2 ได้พบกับปริศนาอันสุดจะหยั่งถึง ของเวิร์ม และ เบื้องหลังอันเป็นปริศนาของ ZECT ทำให้ทั้ง 2 ต้องต่อสู้เพื่อความถูกต้องและนำโลกสู่สันติสุขอีกครั้ง ก่อนที่ทุกอย่างจะสายเกินแก้",
+    forms: ["Masked Form", "Rider Form", "Hyper Form"],
+    themeSong: "NEXT LEVEL - YU-KI (TRF)"
+  },
+  {
+    id: "23",
+    era: "heisei1",
+    name: "Kamen Rider Den-O (คาเมนไรเดอร์ เดนโอ)",
+    user: "Ryotaro Nogami (โนกามิ เรียวทาโร่)",
+    year: 2007,
+    color: "from-red-500",
+    img: "https://preview.redd.it/4-simple-reason-i-think-den-o-is-super-popular-in-japan-v0-mqmc25mzgore1.png?auto=webp&s=5ef7940f3af16b6d5e890bda1a299de3a50a9bf7",
+    bio: "โนงามิ เรียวทาโร่ เด็กหนุ่มที่ถูกขนามนามว่า ชายหนุ่มโชคร้ายที่สุดในญี่ปุ่น วันหนึ่งเขาได้บังเอิญพบกับเหตุการณ์ประหลาด หญิงลึกลับ ตลับไรเดอร์พาส และขบวนรถไฟกาลเวลา เดนไลเนอร์ ทำให้ชีวิต ของเขาเปลี่ยนไปเรียวทาโร่ได้แปลงร่างเป็น ไรเดอร์เดนโอด้วยความบังเอิญ และร่วมมือกับอิมาจิน อย่าง โมโมทารอส,อุราทารอส,คินทารอส,ริวทารอส และ ชิ๊ค เพื่อต่อสู้กับอิมาจินชั่วร้าย ที่คอยดูดซับพลังงานจาก ความทรงจำในอดีตของผู้คนผ่านการทำสัญญา เพื่อไม่ให้มิติเวลาผิดเพี้ยนไป โนงามิ เรียวทาโร่ หรือ ไรเดอร์เดนโอ และ อิมาจินคู่หูของเขา จึงจำเป็นที่ต้องขัดขวางแผนการของเหล่า อินมาจิน และ ปกป้องกาลเวลาไม่ให้สูญสลายและบิดผันไป",
+    forms: ["Plat", "Sword", "Rod", "Ax", "Gun", "Wing", "Climax", "Liner"],
+    themeSong: "Climax Jump - AAA DEN-O form"
+  },
+  {
+    id: "24",
+    era: "heisei1",
+    name: "Kamen Rider Kiva (คาเมนไรเดอร์ คิบะ)",
+    user: "Wataru Kurenai (คุเรไน วาตารุ)",
+    year: 2008,
+    color: "from-red-800",
+    img: "https://i0.wp.com/tokusatsunetwork.com/wp-content/uploads/2021/06/60b6f4bb06ec3_orig-e1622697429153.jpeg?resize=600%2C338&ssl=1",
+    bio: "ในปี ค.ศ. 1986 เหล่าแฟงไกอาได้ออกอาละวาดโจมตีมนุษย์ เพื่อดูดกลืนวิญญาณมนุษย์เป็นอาหารจึงทำให้เกิดองค์กร นักล่าแฟงไกอา นาม กลุ่มฟ้าสีครามสดใส เพื่อทำหน้าที่ปกป้องมนุษย์จากการอาละวาดของแฟงไกอา ในอีก 22ปี ต่อมา ปีค.ศ. 2008 แฟงไกอาในอดีต ได้เริ่มกลับมาอาละวาดซ้ำรอยอีกครั้ง ทำให้เหล่านักล่าแฟงไกอา ต้องทำหน้าที่อีกครั้งอีกครั้ง แต่ในขณะเดียวกัน ได้ปรากฏบุรุษปริศนานาม มาสค์ไรเดอร์คิบะ ผู้ปราบปรามเหล่าแฟงไกอาที่ชั่วร้าย",
+    forms: ["Kiva", "Garulu", "Basshaa", "Dogga", "DoGaBaKi", "Emperor"],
+    themeSong: "Break the Chain - Tourbillon"
+  },
+  {
+    id: "25",
+    era: "heisei1",
+    name: "Kamen Rider Decade (คาเมนไรเดอร์ ดีเคด)",
+    user: "Tsukasa Kadoya (คาโดะยะ สึคาซะ)",
+    year: 2009,
+    color: "from-pink-600",
+    img: "https://cn.lnwfile.com/_/cn/_raw/1t/l7/d9.jpg",
+    bio: "โลกที่มีเหล่าไรเดอร์แห่งยุคเฮยเซย์ คอยปกป้องคุ้มครองอยู่นั้น แต่เดิมได้แยกออกมาเป็นมิติคู่ขนานทั้งหมด 9 มิติ และเป็นคู่ขนานกับโลกใบหลักเสมอมา จนกระทั่งเหตุการณ์การพุ่งชนของโลกทั้ง 9 ใบ เกิดขึ้น ทำให้เส้นกั้นมิติในแต่ละมิติของโลกทั้ง 9 เกิดรอยร้าว และส่งผลให้ศัตรูของไรเดอร์ในแต่ละมิติเกิดความสับสนและอาละวาดข้ามมิติขึ้น ทำให้เกิดไรเดอร์ผู้เชื่อมมิติขึ้นมาเพื่อสร้างความสมดุลให้กับโลกทั้ง 9ฮิคาริ นัตสึมิ หลานสาวเจ้าของร้านถ่ายรูป Hikari Studio ได้ฝันเห็นไรเดอร์ทั้งหมดในยุคเฮย์เซย์ ทำสงครามกับใครคนหนึ่ง ท่ามกลางสงครามอันร้อนระอุ นัตสึมิ ได้เห็น ไรเดอร์ผู้สร้างสรรค์และทำลาย ผู้มีออร่าแสงสีมาเจนต้า ไรเดอร์คนนั้นได้ทำการยุติสงครามด้วยเพียงการโจมตีเพียงเล็กน้อยของเขา, นัตสึมิ รู้จักเขาได้เป็นอย่างดี และรู้ว่าเขาคือ มาสค์ไรเดอร์ ดีเคดนัตสึมิ ที่ฝันประหลาดได้ตื่นขึ้นมาจากภวังค์ และพบกับความวุ่นวายเนื่องจากผลงานของช่างภาพประจำร้านอย่าง คาโดยะ สึคาสะ ชายหนุ่มนิสัยประหลาด ที่มักถ่ายภาพตามอารมณ์ของเขาแทนที่จะทำตามคำสั่งของลูกค้า ทำให้นัตสึมิต้องออกไปต่อว่าสึคาสะทันที แต่จู่ ๆ เหตุการณ์ประหลาดที่เกิดขึ้นรอบตัวนัตสึมิได้เกิดขึ้น ทำให้นัตสึมิและสึคาสะต้องเข้าไปพัวพันกับเหตุการณ์อาละวาดของศัตรูของไรเดอร์ในมิติต่าง ๆ นั่นเป็นสิ่งเป็นเรื่องบังเอิญ หรือ การจงใจของใครบางคน สิ่งเหล่านี้มีเพียงสึคาสะและนัตสึมิ เท่านั้นที่จะหาคำตอบให้กับตนเองและคำตอบของโลกใบนี้ให้ได้[1]",
+    forms: ["Base Form", "KamenRide", "Complete Form", "Complete 21"],
+    themeSong: "Journey through the Decade - GACKT"
+  },
+  {
+    id: "26",
+    era: "heisei2",
+    name: "Kamen Rider W (คาเมนไรเดอร์ ดับเบิล)",
+    user: "Shotaro & Philip (โชทาโร่ & ฟิลิป)",
+    year: 2009,
+    color: "from-lime-600",
+    img: "https://i.redd.it/xl9hsuk5anvb1.jpg",
+    bio: "ในนามของ มาสค์ไรเดอร์ดับเบิล สองคู่หูได้ทำหน้าที่สืบสวนคดี และคอยปกป้องความสงบสุขของเมืองฟูโตะจากภัยร้ายของ โดพันท์ โดยใช้ไกอาเมมโมรี่ เข้าต่อกรกับเหล่าโดพันท์ เพื่อทวงคืนสิ่งที่สูญเสียให้กลับมาดังเดิม",
+    forms: ["CycloneJoker", "HeatMetal", "LunaTrigger", "FangJoker", "CycloneJokerXtreme"],
+    themeSong: "W-B-X ~W-Boiled Extreme~ - Kamiki Aya w TAKUYA"
+  },
+  {
+    id: "27",
+    era: "heisei2",
+    name: "Kamen Rider OOO (คาเมนไรเดอร์ โอส)",
+    user: "Eiji Hino (ฮิโนะ เอย์จิ)",
+    year: 2010,
+    color: "from-yellow-500",
+    img: "https://images.bigbadtoystore.com/images/product/86349/a3e3c5d4-e70e-4c4f-b0d9-b600eeb6cf03/original.jpg",
+    bio: "ฮิโนะ เอย์จิ ชายหนุ่มที่มีความฝันที่จะให้โลกสงบสุข เขาไม่มีทั้งงานและครอบครัว เมื่อมอนสเตอร์ใน 800 ปีก่อนที่เรียกว่า Greeed ตื่นจากการผนึก ได้เข้าโจมตีมนุษย์เพื่อรวบรวมความโลภของมนุษย์และชิ้นส่วนของร่างกายที่หายไป Ankh กรีดแห่งสัตว์ปีก ได้ให้เข็มขัดและเหรียญสามเหรียญแก่เอย์จิเพื่อให้เขาสามารถกลายเป็น Kamen Rider OOO เข้าต่อสู้กับเหล่า Greeed,บริษัท Kogami มูลนิธิลึกลับที่เริ่มให้ความช่วยเหลือแก่เอย์จิในการต่อสู้ของเขากับ Greeed แต่แรงจูงใจที่แท้จริงของพวกเขาจะไม่ชัดเจน, เอย์จิได้เข้าต่อสู้และเริ่มที่จะตระหนักถึงคำว่า การมีชีวิต ",
+    forms: ["Tatoba Combo", "Gatakiriba", "Latorartar", "Sagohzo", "Tajadol", "Putotyra"],
+    themeSong: "Anything Goes! - Maki Ohguro"
+  },
+  {
+    id: "28",
+    era: "heisei2",
+    name: "Kamen Rider Fourze (คาเมนไรเดอร์ โฟร์เซ)",
+    user: "Gentaro Kisaragi (คิซารากิ เก็นทาโร่)",
+    year: 2011,
+    color: "from-zinc-500",
+    img: "https://inwfile.com/s-o/7qin7q.jpg",
+    bio: "คิซารากิ เก็นทาโร่ ชายหนุ่มเพี้ยนๆ ที่แต่งตัวผิดยุคผิดสมัย เข้าโรงเรียน อามาโนะคาวะ และได้พบว่า ในโรงเรียนนี้มีการส่งมอบโซดิอาร์คสวิทช์ ให้กับเหล่านักเรียน จนแปลงร่างเป็น โซดิอาร์ค และก่อความวุ่นวายภายในโรงเรียน แต่เมื่อเกนทาโร่ได้รับ โฟร์เซไดร์ฟเวอร์ และแอสโตรสวิตช์ จากยูกิและเค็นโก ทำให้เขาสามารถแปลงร่างเป็นมาสค์ไรเดอร์โฟร์เซ ที่สร้างเพื่อการพัฒนาอวกาศได้ว่าแต่โซดิอาร์ค กับ แอสโตรสวิตช์ มีความเกี่ยวข้องกันแบบไหนนะ?",
+    forms: ["Base States", "Elec States", "Fire States", "Magnet States", "Cosmic States"],
+    themeSong: "Switch On! - Anna Tsuchiya"
+  },
+  {
+    id: "29",
+    era: "heisei2",
+    name: "Kamen Rider Wizard (คาเมนไรเดอร์ วิซาร์ด)",
+    user: "Haruto Sohma (โซมะ ฮารุโตะ)",
+    year: 2012,
+    color: "from-red-600",
+    img: "https://f.ptcdn.info/031/044/000/o9o97tqwqzZXadPyZ3-o.jpg",
+    bio: "มีการรับแจ้งว่ามีการทำร้ายร่างกายในโกดังแห่งหนึ่ง ตำรวจนักสืบสาวไดมง รินโกะ ตรงไปยังที่เกิดเหตุ พร้อมกับพบว่าสิ่งที่เป็นต้นเหตุนั้น ไม่ใช่มนุษย์ แต่เป็นปีศาจที่เรียกว่า แฟนธอม ก่อนจะถูกทำร้าย ปรากฏร่างของเด็กหนุ่มผู้หนึ่งชื่อว่า โชมะ ฮารูโตะ ผู้มาพร้อมกระสุนเงิน ที่สามารถทำร้ายแฟนธอมได้ ก่อนจะแปลงร่างเป็นมาสค์ไรเดอร์วิซาร์ด จัดการกับแฟนธ่อม และช่วยชีวิ รินโกะ ผู้ซึ่งเป็นเกตได้สำเร็จ",
+    forms: ["Flame Style", "Water Style", "Hurricane Style", "Land Style", "Dragon Forms", "Infinity Style"],
+    themeSong: "Life is SHOW TIME - Kiryuuin Shou from Golden Bomber"
+  },
+  {
+    id: "30",
+    era: "heisei2",
+    name: "Kamen Rider Gaim (คาเมนไรเดอร์ ไกมุ)",
+    user: "Kouta Kazuraba (คาซุระบะ โคตะ)",
+    year: 2013,
+    color: "from-orange-500",
+    img: "https://f.ptcdn.info/466/037/000/nxxoff6yvJrQ1xmByYu-o.jpg",
+    bio: "ณ เมืองหลวงแห่งเศรษฐกิจเมืองใหม่ ซาวาเมะ ยังมีกลุ่มวัยรุ่นที่รักในการเต้นสตรีทแดนซ์อยู่ และกลุ่มวัยรุ่นเหล่านั้น ก็กำลังฮิตเกมอัญเชิญสัตว์ขนาดเล็ก อินเวส ด้วยอุปกรณ์ที่ชื่อว่า ล็อกซี้ด มาสู้กันอยู่ และระหว่างที่เปิดเกมนั้นเองประตูแห่งโลกต่างมิติจะเปิดออกมา และประตูนั้นเองก็เป็นสิ่งที่เชื้อเชิญตัวอันตรายเข้าสู้โลกเพื่อเข้าจู่โจมมนุษย์",
+    forms: ["Orange Arms", "Pine Arms", "Suika Arms", "Jimber Lemon", "Kachidoki", "Kiwami Arms"],
+    themeSong: "JUST LIVE MORE - Gaim no Kaze"
+  },
+  {
+    id: "31",
+    era: "heisei2",
+    name: "Kamen Rider Drive (คาเมนไรเดอร์ ไดรฟ์)",
+    user: "Shinnosuke Tomari (โทมาริ ชินโนสุเกะ)",
+    year: 2014,
+    color: "from-red-600",
+    img: "https://s.isanook.com/mv/0/ud/8/43493/head.jpg",
+    bio: "อยู่มาวันหนึ่งโลกทั้งโลกถูกทำให้อยู่ในสภาวะที่เวลารอบๆ ตัวช้าลงกว่าปกติด้วยฝีมือของเหล่ารอยด์มิวด์ทั้ง 108 ตัว ที่เกิดจากการทดลองที่ผิดพลาดของนักวิทยาศาสตร์คนหนึ่ง พวกมันก่อความวุ่นวายโกลาหลไปทั่วทุกโลก ขณะที่ทุกคนกำลังอยู่ในความสิ้นหวัง ก็มีวีรบุรุษลึกลับผู้หนึ่งปรากฏตัวออกมาต่อสู้และพวกรอยด์มิวด์จนพวกมันต้องล่าถอยไป มนุษยชาติจึงรอดพ้นจากอันตรายในเหตุการณ์คืนวันนั้นที่เรียกกันว่า โกลบอลฟรีซ หลังจากขับไล่รอยด์มิวด์ได้สำเร็จ แต่วีรบุรุษผู้นั้นก็ได้หายตัวไปอย่างไร้ร่องรอย 6 เดือนต่อมา โทมาริ ชินโนะสุเกะ นายตำรวจหนุ่มที่เพิ่งย้ายมาประจำที่หน่วยสืบสวนพิเศษซึ่งตั้งขึ้นเพื่อสืบคดีที่เกี่ยวข้องและฟ้าหน่วง และนั่นทำให้ได้พบและคิริโกะ และคุณเบลต์ อดีตนักวิทยาศาสตร์ 1 ในผู้มีส่วนเกี่ยวข้องและผู้สร้างรอยด์มิวด์ ซึ่งทำให้ถูกเลือกให้เป็นผู้กล้าที่ต่อสู้และเหล่ารอยด์มิวด์เพื่อมนุษยชาติ ที่มีชื่อว่า มาสค์ไรเดอร์ ไดรฟ์ หน้าที่ของชินโนะสุเกะในฐานะตำรวจ และมาสค์ไรเดอร์จึงเริ่มต้นจากนี้",
+    forms: ["Type Speed", "Type Wild", "Type Technic", "Type Dead Heat", "Type Formula", "Type Tridoron"],
+    themeSong: "SURPRISE-DRIVE - Mitsuru Matsuoka EARNEST DRIVE"
+  },
+  {
+    id: "32",
+    era: "heisei2",
+    name: "Kamen Rider Ghost (คาเมนไรเดอร์ โกสต์)",
+    user: "Takeru Tenkuji (เทนคูจิ ทาเครุ)",
+    year: 2015,
+    color: "from-orange-600",
+    img: "https://i.redd.it/7ag5ex59eyqd1.jpeg",
+    bio: "เทนคูจิ ริว นักล่าวิญญาณผู้ตามสืบเรื่องปริศนาของกัมมะได้ถูกสังหารและสั่งเสียกับลูกชายของเขา เทนคูจิ ทาเครุ ให้เตรียมพร้อมและรับมือกับการโจมตีของกัมมะเวลาล่วงเลยมา 10 ปี ทาเครุซึ่งตอนนี้มีอายุครบ 18 ปีได้รับพัสดุจาก 10 ปีที่แล้วจากพ่อของเขาในวันเกิดปีที่ 18 ซึ่งพัสดุนั้นก็คือ อายคอน ทันทีที่ทาเครุสัมผัสอายคอนเขาก็มองเห็นกัมมะที่ชายปริศนาส่งมาตามล่าอายคอนและเข้าต่อสู้กับพวกมันจนกระทั่งพลาดท่าถูกสังหาร ทาเครุที่พบว่าตัวเองอยู่ในโลกหลังความตายได้เจอกับนักบวชปริศนา เซ็นนิน หลังจากเซ็นนินได้เห็นว่าทาเครุพกอายคอนติดตัวมาด้วยก็เล่าเรื่องเกี่ยวกับอายคอนให้ทาเครุฟังก่อนที่จะมอบโกสต์ไดรเวอร์ให้เขาพร้อมกับภาระกิจให้รวบรวมอายคอนแห่งผู้กล้าให้ครบ 15 อันเพื่อให้ทาเครุคืนชีพโดยสมบูรณ์ โดยมีเงื่อนไขว่าเขาจะอยู่บนโลกมนุษย์และคืนชีพในร่างชั่วคราวภายใน 99 วัน และถ้าไม่สามารถหาอายคอนครบ 15 อัน เขาเสียชีวิตโดยสมบูรณ์ และยังสั่งให้ภูติน้อยยุรุเซน ทำหน้าที่ติดตามและคอยสนับสนุนให้กับทาเครุด้วย แต่ทว่ายังมีมาสค์ไรเดอร์อีกคนที่มีเป้าหมายจะรวบรวมอายคอนเช่นเดียวกันนั่นคือ ฟุคามิ มาโคโตะ หรือ มาสค์ไรเดอร์สเปคเตอร์ ซึ่งเขาต้องการจะช่วยน้องสาวซึ่งถูกขังในกัมมะอายคอนออกมา ทาเครุจึงต้องต่อสู้เพื่อแย่งชิงอายคอน ในขณะเดียวกันก็ตามหาอายคอนและช่วยเหลือผู้คนไปด้วย ภาระกิจอันมีชีวิตเป็นเดิมพันของทาเครุได้เริ่มขึ้นแล้ว",
+    forms: ["Ore Damashii", "Toucon Boost", "Grateful Damashii", "Mugen Damashii"],
+    themeSong: "Warera Omoi, Yueni Warera Ari - Kishidan"
+  },
+  {
+    id: "33",
+    era: "heisei2",
+    name: "Kamen Rider Ex-Aid (คาเมนไรเดอร์ เอ็กเซด)",
+    user: "Emu Hojo (โฮโจ เอมุ)",
+    year: 2016,
+    color: "from-pink-500",
+    img: "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcQ4wfeufJ6zrDq8hPEHoVNEBswKGZo3t6Xw6pEyTSHWzmHjLbMhFvV0G5Y&s=10",
+    bio: "ในปี 2016 ได้เกิดเหตุการณ์ไวรัสปริศนาที่ชื่อว่า บั๊กสเตอร์ เข้ามาโจมตีประชาชนในเมือง และได้แพร่เชื้อเข้าสู่มนุษย์ผ่านทางวิดิโอเกม ทำให้รัฐบาลต้องร่วมมือในการเฟ้นหาผู้ที่เหมาะสมจากมหาวิทยาลัยแพทย์เซย์โตะ เพื่อมาเป็นมาสค์ไรเดอร์ ต่อสู้กับไวรัสเหล่านี้",
+    forms: ["Action Gamer Lv.2", "Maximum Gamer Lv.99", "Muteki Gamer"],
+    themeSong: "EXCITE - Daichi Miura"
+  },
+  {
+    id: "34",
+    era: "heisei2",
+    name: "Kamen Rider Build (คาเมนไรเดอร์ บิลด์)",
+    user: "Sento Kiryu (คิริว เซ็นโตะ)",
+    year: 2017,
+    color: "from-blue-600",
+    img: "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcT29YO1ke3cUvDlu5-r7xBrEMBmZdNbeqQ-ZZswf8qhzfRv5GeqN6la5gA3&s=10",
+    bio: "เมื่อ 10 ปีก่อน ได้มีการค้นพบกล่องลึกลับ “แพนโดร่าบ็อกซ์” บนดาวอังคาร และเมื่อเปิดมันออก “สกายวอลล์” จึงได้ถูกปลดปล่อยออกมา สกายวอลล์ได้แบ่งญี่ปุ่นออกเป็น 3ส่วนได้แก่ เขตโทโตะ เขตเซย์โตะ และเขตโฮคุโตะ ในขณะเดียวกันก็เกิดสิ่งมีชีวิตไม่สามารถระบุประเภทที่เรียกว่า “สแมช” ในเขตโทโตะ การปรากฏตัวของพวกมันทำให้ผู้คนในเมืองต่างโกลาหล ชายหนุ่มนักฟิสิกส์อัจฉริยะได้ยืนหยัดเข้าต่อสู้กับพวกแสมช ด้วยไอเท็มเข็มขัดแปลงร่างและขวดพลังงานพิเศษ ที่จะสร้างสมการแห่งชัยชนะให้กับเขาเพื่อปราบเหล่าสแมชให้สิ้นซาก",
+    forms: ["RabbitTank", "Black Hazard", "RabbitRabbit/TankTank", "Genius Form"],
+    themeSong: "Be The One - PANDORA feat. Beverly"
+  },
+  {
+    id: "35",
+    era: "heisei2",
+    name: "Kamen Rider Zi-O (คาเมนไรเดอร์ จีโอ)",
+    user: "Sougo Tokiwa (โทคิวะ โซโกะ)",
+    year: 2018,
+    color: "from-purple-600",
+    img: "https://i.pinimg.com/736x/f7/e7/98/f7e798332a1d5729ab7850a375520053.jpg",
+    bio: "โทคิวะ โซโกะ หนุ่มน้อยผู้มีความใฝ่ฝันอยากจะเป็นราชา เขาใช้ชีวิตเรียบง่ายตามประสาเด็กมัธยมปลายทั่วไป แต่แล้ววันหนึ่งเขาก็เก็บอุปกรณ์คล้ายนาฬิกา ไรด์วอทช์ ได้โดยบังเอิญ พร้อมกับพบชายลึกลับผู้หนึ่งที่เตือนให้ระวังหุ่นยักษ์สีแดง และทันใดนั้นโซโกะก็เจอกับหุ่นตัวนั้นและถูกมันไล่ล่าจนมาเจอกับเด็กสาวในชุดขาวที่บังคับยานไทม์แมชชีนมารับเขา เด็กสาวคนนั้นมีชื่อว่า สึคุโยมิ เธอเล่าให้โซโกะฟังว่า ตัวเขาในปี 2068 ได้กลายเป็นจอมมารผู้ชั่วร้ายและโหดเหี้ยมนาม โอมะจีโอ ซึ่งเธอกับชายหนุ่มผู้บังคับหุ่นสีแดง เมียวโคอิน เกซ ย้อนเวลากลับมายังปี 2018 เพื่อตามหาเขา เธอต้องการยับยั้งไม่ให้โซโกะกลายเป็นจอมมาร ในขณะที่เกซมีเป้าหมายจะกำจัดเขา และแล้วพวกเขาก็ได้พบกับปีศาจที่มีลักษณะของมาสค์ไรเดอร์ออกโจมตีผู้คน ในตอนนั้นเองโชโกะก็ได้รับเข็มขัด จิคูไดรเวอร์ มาจากชายลึกลับชื่อ วอซ ซึ่งโซโกะตัดสินใจแล้วว่า เขาจะเป็นราชาที่เที่ยงธรรมและเป็นมิตรต่อทุกคน ไม่ใช่ราชาปีศาจจอมทำลายล้าง โชโกะจึงแปลงร่างเป็นมาสค์ไรเดอร์ผู้ได้ชื่อว่า เหนือกว่ามาสค์ไรเดอร์ทั้งปวง ผู้ก้าวข้ามและปกครองกาลอดีต ปัจจุบัน และอนาคต นามนั้นคือ มาสค์ไรเดอร์จีโอ",
+    forms: ["Base Form", "Zi-O II", "Trinity", "Grand Zi-O", "Ohma Zi-O"],
+    themeSong: "Over 'Quartzer' - Shuta Sueyoshi feat. ISSA"
+  },
+  {
+    id: "36",
+    era: "reiwa",
+    name: "Kamen Rider Zero-One (คาเมนไรเดอร์ เซโร่วัน)",
+    user: "Aruto Hiden (ฮิเด็น อารุโตะ)",
+    year: 2019,
+    color: "from-lime-500",
+    img: "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcTMGeyG9S-o9jv48BkTPGN15QncACY97tjXZebrpFHdiubJ8oZDUShISZc&s=10",
+    bio: "เรื่องราวทั้งหมดเริ่มขึ้นในยุคที่ประเทศญี่ปุ่นกำลังก้าวเข้าสู่ยุคสมัยแห่งเทคโนโลยีใหม่ซึ่งริเริ่มโดยบริษัท ฮิเด็น อินเทลลิเจนซ์ นำโดยประธาน ฮิเด็น โคเรโนะสุเกะ ซึ่งได้คิดค้นแอนดรอย์สุดล้ำสมัยชื่อว่า ฮิวม่าเกียร์ ขึ้นมาเพื่อช่วยอำนวยความสะดวกและร่วมงานกับมนุษย์ แต่อยู่มาวันหนึ่งฮิวม่าเกียร์ถูกเปลี่ยนให้กลายเป็นปิศาจออกอาละวาดโดยไม่ทราบสาเหตุ ประธานฮิเด็นที่รู้ถึงวิกฤตนี้อยู่ก่อนแล้ว ได้เตรียมการเซโร่วันโปรเจกต์เอาไว้ และทิ้งพินัยกรรมมอบหมายตำแหน่งให้หลานชาย ฮิเด็น อารุโตะ เด็กหนุ่มผู้มีความฝันอยากจะสร้างเสียงหัวเราะให้ผู้คน แต่เขากลับต้องมาเป็นประธานบริษัทของปู่โดยไม่เต็มใจนัก อีกทั้งยังได้เข็มขัดปริศนาที่มีเพียงประธานบริษัทเท่านั้นที่สวมมันได้ แต่เมื่อเขาเห็นฮิวม่าเกียร์อาละวาดทำร้ายผู้คน เพื่อปกป้องผู้คนที่เขาอยากสร้างเสียงหัวเราะให้ อารุโตะจึงตัดสินใจยอมรับชะตาของตนในที่สุด โดยยืนหยัดต่อสู้ในฐานะประธานบริษัท ฮิเด็นอินเทลลิเจนซ์ และ มาสค์ไรเดอร์เซโร่วัน",
+    forms: ["Rising Hopper", "Shining Hopper", "MetalCluster Hopper", "Zero-Two"],
+    themeSong: "REAL×EYEZ - J×Takanori Nishikawa"
+  },
+  {
+    id: "37",
+    era: "reiwa",
+    name: "Kamen Rider Saber (คาเมนไรเดอร์ เซเบอร์)",
+    user: "Touma Kamiyama (คามิยามะ โทมะ)",
+    year: 2020,
+    color: "from-red-600",
+    img: "https://i0.wp.com/tokusatsunetwork.com/wp-content/uploads/2020/07/Saber-Full-Title-e1596204593146.png?resize=1000%2C600&ssl=1",
+    bio: "อยู่ ๆ ก็เกิดปรากฏการณ์พิศวงขึ้น ส่วนหนึ่งของโลกแห่งความเป็นจริงได้อันตรธานไป และโลกต่างมิติก็พลันปรากฏขึ้นมาแทนที่ ผู้คนต่างงงงวยโกลาหลไปทั่ว [2][3] เพื่อพาผู้คนที่ถูกส่งไปยังโลกต่างมิติกลับมายังโลกเดิม เหล่ามาสค์ไรเดอร์นักดาบ จึงกระโจนเข้าสู่ โลกแห่งหนังสือ และใช้ดาบศักดิ์สิทธิ์ต่อกรกับเหล่าร้ายในฐานะของ ผู้กอบกู้ นำความสงบสุขคืนกลับมาให้จงได้[2][3]",
+    forms: ["Brave Dragon", "Dragonic Knight", "Primitive Dragon", "Xross Saber"],
+    themeSong: "ALMIGHTY ~Kamen no Yakusoku~ - Tokyo Ska Paradise Orchestra feat. Yoohei Kawakami"
+  },
+  {
+    id: "38",
+    era: "reiwa",
+    name: "Kamen Rider Revice (คาเมนไรเดอร์ รีไวซ์)",
+    user: "Ikki & Vice (อิ๊กกิ & ไวซ์)",
+    year: 2021,
+    color: "from-cyan-400",
+    img: "https://i0.wp.com/cultfaction.com/wp-content/uploads/2021/08/Kamen_Rider_Revice_Poster-1-e1629054076180.png?fit=781%2C643&ssl=1",
+    bio: "ย้อนกลับไปเมื่อปี 1971 ณ ทวีปอเมริกาใต้ ทีมสำรวจญี่ปุ่นได้ค้นพบซากโบราณวัตถุ และพบเข้ากับวัตถุประหลาดชิ้นหนึ่งที่มีรูปร่างคล้ายตราประทับ ซึ่งสามารถทำให้มนุษย์ทำสัญญากับปิศาจได้ หนึ่งในทีมสำรวจถูกพลังลึกลับที่ว่านั้นครอบงำและปลดปล่อยบางสิ่งออกมาสู่โลกภายนอก กลับมาที่ปัจจุบัน กลุ่มคนที่เรียกตัวเองว่า เดดแมนส์ ได้ชักจูงให้ผู้คนทำสัญญากับปิศาจและก่อความวุ่นวายไปทั่วทุกแห่งหน รัฐบาลได้ก่อตั้งองค์กรหนึ่งขึ้นมา ชื่อว่า เฟนิกซ์ โดยรับหน้าที่ป้องกันเหตุร้ายที่เกิดจากปิศาจ โดยทางองค์กรได้สร้างอุปกรณ์ชิ้นหนึ่งที่เรียกว่า รีไวซ์ไดรเวอร์ แต่ยังคงหาผู้ที่เหมาะสมจะใช้มันไม่ได้ ต่อมา ชายหนุ่มนามว่า อิการาชิ อิคกิ ลูกชายคนโตของครอบครัวโรงอาบน้ำ ผู้ค้นพบว่ามีวิญญาณปิศาจตนหนึ่งสิงอยู่ในตัว แถมยังเข้าไปพัวพันกับเหตุการณ์วุ่นวายครั้งนี้ ตอนนั้นเองอิคกิก็ถูกเลือกให้เป็นผู้ใช้เข็มขัด รีไวซ์ไดรเวอร์ โดยนักวิทยาศาสตร์ผู้สร้างเข็มขัดที่ว่านั้นเอง นับจากวินาทีนั้น เขาจึงต่อสู้ในฐานะ มาสค์ไรเดอร์ โดยมีวิญญาณปิศาจในตัวเขา นามว่า ไวซ์ คอยเป็นคู่หู ต่อสู้กับเหล่าปิศาจร้ายที่หวังจะทำลายมนุษยชาติ",
+    forms: ["Rex Genome", "Jack Revice", "Thunder Gale", "Ultimate Revi & Vice"],
+    themeSong: "liveDevil - Da-iCE feat. Subaru Kimura"
+  },
+  {
+    id: "39",
+    era: "reiwa",
+    name: "Kamen Rider Geats (คาเมนไรเดอร์ กีทส์)",
+    user: "Ace Ukiyo (อุคิโยะ เอส)",
+    year: 2022,
+    color: "from-orange-500",
+    img: "https://m.media-amazon.com/images/S/pv-target-images/d4d79b611edb0245626b142a4839bfd0d25f660abc6cd50529ad14d46a0779ba.jpg",
+    bio: "เดไซร์กรังปรีซ์ เป็นเกมที่ผู้เล่น จะต้องปกป้องความสงบสุขของเมืองจากการคุกคามของปิศาจ จามาโตะ ซึ่งไม่ทราบที่มาและจุดประสงค์ว่าผู้สร้างต้องการอะไร ผู้เข้าร่วมแต่ละคนจะได้แปลงร่างเป็นมาสค์ไรเดอร์ และแข่งขันเพื่อชนะเกมด้วยการปราบศัตรู และช่วยชีวิตผู้คน ผู้ชนะ เดไซร์กรังปรีซ์ จะได้รับรางวัลเป็น สิทธิ์ในการสร้างโลกในอุดมคติ กล่าวอีกนัยหนึ่งคือ ผู้ที่ยืนหยัดเป็นคนสุดท้ายของเกม จะได้เป็นคนกำหนดโลกที่ตนเองปรารถนา",
+    forms: ["MagnumBoost", "Zombie", "Ninja", "Command Twin", "Geats IX"],
+    themeSong: "Trust・Last - Kumi Koda × Shonan no Kaze"
+  },
+  {
+    id: "40",
+    era: "reiwa",
+    name: "Kamen Rider Gotchard (คาเมนไรเดอร์ ก็อตชาร์ด)",
+    user: "Hotaro Ichinose (อิจิโนเสะ โฮทาโร่)",
+    year: 2023,
+    color: "from-cyan-500",
+    img: "https://m.media-amazon.com/images/M/MV5BZTY2ZjI4MDQtYzEzYS00OThlLWI0NmQtZDkyYmY2ZGM2YmJjXkEyXkFqcGc@._V1_.jpg",
+    bio: "สิ่งมีชีวิตเทียม ที่รู้จักกันในชื่อ เคมี่ ถูกสร้างขึ้นโดยเหล่านักเล่นแร่แปรธาตุเพื่อจำลองสิ่งต่าง ๆ ที่มีอยู่บนโลก เช่นแมลง,สัตว์,คน,เครื่องจักร พวกมันถูกสร้างขึ้นจาก ศาสตร์แห่งการเล่นแร่แปรธาตุขั้นสูง ออกมาในรูปแบบของการ์ดพลัง จำนวน 101 ตัว โดยการ์ดแต่ละใบถูกเก็บรักษาไว้ที่ สถาบันนักแปรธาตุ เร็นคินอาคาเดมี่ อย่างแน่นหนา จนกระทั่งพวกมันถูกปล่อยออกมาโดยบุคคลลึกลับ และด้วยโชคชะตานำพา เด็กหนุ่มมัธยมปลาย อิจิโนเสะ โฮทาโร่ ได้เข้ามาพัวพันกับเหตุการณ์ครั้งนี้ จนได้รับเลือกให้เป็นมาสค์ไรเดอร์ และกลายเป็นนักแปรธาตุฝึกหัดไปโดยปริยาย เรื่องราวชีวิตบทใหม่ ของเด็กหนุ่มผู้อยากจะเป็นมิตรกับ เคมี่ ทุกตัวได้เริ่มขึ้นแล้ว GOTCHA and GO !!",
+    forms: ["SteamHopper", "Fire Gotchard", "Iron Gotchard", "Rainbow Gotchard"],
+    themeSong: "CHEMY×STORY - BACK-ON × FLOW"
+  },
+  {
+    id: "41",
+    era: "reiwa",
+    name: "Kamen Rider Gavv (คาเมนไรเดอร์ กาบุ)",
+    user: "Shoma Stomach (โชะมะ สโตแม็ค)",
+    year: 2024,
+    color: "from-purple-500",
+    img: "https://img.4gamers.com.tw/ckfinder-th/image2/auto/2024-11/Screenshot_8-241125-151604.png?versionId=soYTo0W4K4TPqSV6GMBLfWlBKICDoObN",
+    bio: "เผ่าปิศาจจากต่างโลก กรานิวต์ เข้ารุกรานโลกอย่างลับ ๆ และกระจัดกระจายไปทั่วทุกแห่ง มนุษยชาติไม่รู้ตัวแม้แต่น้อยว่ามหันตภัยครั้งใหญ่ได้คืบคลานเข้ามาแล้ว และขณะนี้มนุษยชาติทั้งหมดกำลังเป็นผู้ถูกล่า แต่แล้วก็มีชายหนุ่มคนหนึ่งกล้ายืนหยัดขึ้นมาต่อสู้เพื่อปกป้องทุกคนโชมะ เด็กหนุ่มผู้รักการกิน ซึ่งการกินขนมหวาน ทำให้เขาสามารถสร้างไอเทมมีชีวิตที่ชื่อว่า โกจิโซ ขึ้นมาได้ โดยพวกมันสามารถมอบพลังให้กับเขา เพื่อต่อสู้ในฐานะ มาสค์ไรเดอร์กาบุ ได้ เรื่องราวของโชมะผู้ต่อสู้เพื่อปกป้องผู้คนจากพวกกรานิวต์จะเริ่มขึ้น ณ บัดนี้",
+    forms: ["Poppingmi", "Zakuzakuchips", "Fuwamallow", "Gurucan"],
+    themeSong: "Got Boost? - FANTASTICS from EXILE TRIBE"
+  },
+  {
+    id: "42",
+    era: "reiwa",
+    name: "Kamen Rider Zeztz (คาเมนไรเดอร์ เซทซ์)",
+    user: "Baku Yumeno (โยโรสุ บาคุ)",
+    year: 2025,
+    color: "from-emerald-500",
+    img: "https://rricoid-assets.obs.ap-southeast-4.myhuaweicloud.com/berita/Surakarta/o/1751974690897-WhatsApp_Image_2025-07-08_at_18.33.23/df4egot7tl5xlsy.jpeg",
+    bio: "โยโรสุ บาคุ ชายหนุ่มธรรมดาคนหนึ่ง ที่มองว่าชีวิตของตนน่าเบื่อ เขาใช้ชีวิตอย่างเรื่อยเปื่อยให้ผ่านไปวัน ๆ จนวันหนึ่งเมื่อเขาหลับไป บาคุพบว่าตัวเขาได้ปรากฏในความฝันเป็นสายลับมือพระกาฬ ฝีมือเก่งกาจชนิดไม่มีใครเทียบได้ นอกจากนี้เขายังค้นพบพลังในการควบคุมความฝันของตนเองได้ และในความฝันเขามีบทบาทสำคัญในการช่วยเหลือ เนมุ หญิงสาวผู้ถูกกักขังโดยกลุ่มผู้ก่อการร้าย ทว่าอยู่ ๆ ในโลกความฝัน เหล่าปิศาจที่เรียกว่า ไนท์แมร์ ก็ปรากฏตัวขึ้น และพยายามที่จะทำให้ฝันร้ายกลายเป็นเรื่องจริง ตอนนั้นเองบาคุก็ได้เข็มขัดปริศนาเส้นหนึ่งจากชายลึกลับในความฝัน ดังนั้นเขาจึงใช้มันแปลงร่างเป็น มาสค์ไรเดอร์เซทซ์ เข้าหยุดยั้งการรุกรานของเหล่าไนท์แมร์ นับแต่วันนั้น ภาระกิจอันมีชะตากรรมของโลกเป็นเดิมพัน ก็ถูกส่งมอบให้กับบาคุ ปฏิบัติการพิทักษ์โลกความฝันของมาสค์ไรเดอร์เซทซ์จึงได้เริ่มต้นขึ้น",
+    forms: ["Base Form", "Stealth Form", "Dream Form"],
+    themeSong: "ZEZTZ ~Agent of Dreams~ - Rider Sound Project"
+  }
+];
+    let database = JSON.parse(localStorage.getItem("rider_db_storage")) || defaultDatabase;
+    let activeEra = "all";
+    
+    let currentRole = localStorage.getItem("rider_role") || "none";
+    let currentUser = localStorage.getItem("rider_username") || "";
+
+    function renderCards(data) {
+      const grid = document.getElementById("rider-grid");
+      const noResults = document.getElementById("no-results");
+      const lockOverlay = document.getElementById("lock-overlay");
+      
+      grid.innerHTML = "";
+
+      if (currentRole === "none") {
+        lockOverlay.classList.remove("hidden");
+        grid.classList.add("blur-md", "pointer-events-none");
+      } else {
+        lockOverlay.classList.add("hidden");
+        grid.classList.remove("blur-md", "pointer-events-none");
+      }
+
+      if (data.length === 0) {
+        noResults.classList.remove("hidden");
+        document.getElementById("total-count").innerText = "0";
+        return;
+      }
+      noResults.classList.add("hidden");
+
+      data.forEach(rider => {
+        const card = document.createElement("div");
+        card.className = "bg-[#11141e] border border-slate-900 rounded-2xl overflow-hidden flex flex-col h-72 relative cursor-pointer group hover:border-slate-800 transition-all duration-300";
+        
+        card.onclick = (e) => {
+          if(!e.target.closest('.admin-btn') && !e.target.closest('.shopee-btn')) {
+            openModal(rider);
+          }
+        };
+
+        const adminControls = (currentRole === 'admin') ? `
+          <div class="absolute left-3 top-3 z-20 flex gap-1 admin-btn">
+            <button onclick="editRider('${rider.id}')" class="bg-amber-500 hover:bg-amber-400 text-black w-7 h-7 rounded-lg flex items-center justify-center font-bold text-xs shadow-md transition-all" title="แก้ไข">✏️</button>
+            <button onclick="deleteRider('${rider.id}')" class="bg-red-500 hover:bg-red-400 text-white w-7 h-7 rounded-lg flex items-center justify-center font-bold text-xs shadow-md transition-all" title="ลบ">🗑️</button>
+          </div>
+        ` : '';
+
+        card.innerHTML = `
+          ${adminControls}
+          <div class="h-40 relative overflow-hidden bg-slate-950 shrink-0">
+            <img src="${rider.img}" class="w-full h-full object-cover group-hover:scale-105 transition-all duration-500" />
+            <div class="absolute inset-0 bg-gradient-to-t from-[#11141d] via-transparent to-black/30"></div>
+            <span class="absolute right-4 top-3 text-[10px] font-bold text-white font-cyber">${rider.year}</span>
+          </div>
+          <div class="p-5 flex-1 flex flex-col justify-between bg-[#11141d]">
+            <div>
+              <h4 class="font-bold text-base text-slate-100 group-hover:text-[#00ff66] transition-colors line-clamp-1">${rider.name}</h4>
+              <p class="text-xs text-slate-400 font-light mt-1">ผู้แปลงร่าง: <span class="text-slate-300 font-medium">${rider.user}</span></p>
+            </div>
+            <div class="flex justify-between items-center text-[11px] pt-3 border-t border-slate-900 text-slate-500 font-cyber">
+              <span>#RIDER-${String(rider.id).padStart(2, '0')}</span>
+              <a href="${(() => { const n = rider.name.replace(/\(.*?\)/g,'').replace(/Kamen Rider /i,'').trim(); return `https://shopee.co.th/search?keyword=${encodeURIComponent('เข็มขัด kamen rider ' + n)}`; })()}"
+                target="_blank" rel="noopener noreferrer"
+                class="shopee-btn flex items-center gap-1 text-white font-bold px-2.5 py-1 rounded-lg text-[10px] transition-all"
+                style="background:linear-gradient(135deg,#ee4d2d,#ff6633); box-shadow:0 0 8px rgba(238,77,45,0.4);"
+                onmouseover="this.style.boxShadow='0 0 14px rgba(238,77,45,0.7)'"
+                onmouseout="this.style.boxShadow='0 0 8px rgba(238,77,45,0.4)'"
+                onclick="event.stopPropagation()">
+                🛒 ซื้อเข็มขัด
+              </a>
+            </div>
+          </div>
+        `;
+        grid.appendChild(card);
+      });
+
+      document.getElementById("total-count").innerText = data.length;
+    }
+
+    function openModal(rider) {
+      document.getElementById("modal-img").src = rider.img;
+      document.getElementById("modal-title").innerText = rider.name;
+      document.getElementById("modal-tag").innerText = `${rider.era.toUpperCase()} ERA · ปี ค.ศ. ${rider.year}`;
+      document.getElementById("modal-bio").innerText = rider.bio;
+      document.getElementById("modal-user").innerText = rider.user;
+
+      const formsContainer = document.getElementById("modal-forms");
+      formsContainer.innerHTML = (rider.forms && rider.forms.length) 
+        ? rider.forms.map(f => `<span class="px-3 py-1.5 text-[11px] font-cyber bg-[#161b26] text-slate-300 border border-slate-700/50 rounded-lg">${f}</span>`).join('')
+        : `<span class="text-xs text-slate-500 italic">ไม่มีข้อมูลร่างอัปเกรด</span>`;
+
+      // แสดง Theme Song
+      const songContainer = document.getElementById("modal-song");
+      songContainer.innerText = (rider.themeSong) 
+        ? rider.themeSong
+        : "ไม่มีข้อมูล";
+
+      // ตั้งค่าปุ่ม Shopee
+      const shortName = rider.name.replace(/\(.*?\)/g, '').replace(/Kamen Rider /i, '').trim();
+      const shopeeUrl = `https://shopee.co.th/search?keyword=${encodeURIComponent('เข็มขัด kamen rider ' + shortName)}`;
+      document.getElementById("modal-shopee-btn").href = shopeeUrl;
+      document.getElementById("modal-shopee-name").innerText = shortName;
+
+      document.getElementById("detail-modal").classList.remove("hidden");
+    }
+
+    function closeModal(id) {
+      document.getElementById(id).classList.add("hidden");
+    }
+
+    /* =========================================================
+       AUTH LOGIC
+       - เรียกใช้ Google Apps Script Web App เป็น backend จริง
+         (ฐานข้อมูลผู้ใช้ทั้งหมดถูกเก็บใน Google Sheet)
+       - ถ้าเชื่อมต่อ Apps Script ไม่ได้ (ยังไม่ได้ตั้งค่า URL / ออฟไลน์)
+         จะ fallback ไปใช้โหมด local ที่ยังคง "แฮชรหัสผ่าน" ด้วย
+         Web Crypto API ก่อนเก็บลง localStorage แทนการเก็บ plain text
+       ========================================================= */
+
+    // 🔧 แก้ตรงนี้: นำ URL ที่ได้จากการ Deploy Google Apps Script (Web App) มาใส่แทน
+    const API_BASE_URL = "https://script.google.com/macros/s/AKfycbwEI-SccPFNrqpvr1qiugDZSq14HagpclrZl3M8beGvHj7afEvfpayS1k4YnxCQ00Ws/exec";
+
+    let backendAvailable = null; // null = ยังไม่เช็ค, true/false = เช็คแล้ว
+
+    async function pingBackend() {
+      if (backendAvailable !== null) return backendAvailable;
+      if (!API_BASE_URL || API_BASE_URL.includes("YOUR_DEPLOYMENT_ID")) {
+        backendAvailable = false;
+        return backendAvailable;
+      }
+      try {
+        const res = await fetch(API_BASE_URL, {
+          method: "POST",
+          headers: { "Content-Type": "text/plain;charset=utf-8" },
+          body: JSON.stringify({ action: "ping" })
+        });
+        const data = await res.json().catch(() => ({}));
+        backendAvailable = !!data.ok;
+      } catch (err) {
+        backendAvailable = false;
+      }
+      return backendAvailable;
+    }
+
+    // action = ชื่อคำสั่ง เช่น "register", "login", "forgotQuestion", "forgotReset"
+    // Apps Script Web App รับได้แค่ GET/POST ธรรมดา จึงส่งทุกคำสั่งไปที่ URL เดียวกัน
+    // พร้อมระบุ action ไว้ใน body แทนการใช้ path แบบ REST
+    // หมายเหตุ: ใช้ Content-Type: text/plain เพื่อเลี่ยง CORS preflight ที่ Apps Script จัดการไม่ได้
+    async function apiRequest(action, body) {
+      const res = await fetch(API_BASE_URL, {
+        method: "POST",
+        headers: { "Content-Type": "text/plain;charset=utf-8" },
+        body: JSON.stringify({ action, ...body })
+      });
+      const data = await res.json().catch(() => ({}));
+      if (!data.ok) throw new Error(data.error || "เกิดข้อผิดพลาดจากเซิร์ฟเวอร์");
+      return data;
+    }
+
+    // ---- Password hashing helper (ใช้เฉพาะโหมด local fallback) ----
+    async function sha256Hex(text) {
+      const enc = new TextEncoder().encode(text);
+      const digest = await crypto.subtle.digest("SHA-256", enc);
+      return Array.from(new Uint8Array(digest)).map(b => b.toString(16).padStart(2, "0")).join("");
+    }
+
+    function getLocalUserSalt(username) {
+      // salt ต่อผู้ใช้ กันปัญหา rainbow-table แบบพื้นฐาน (โหมด local เท่านั้น)
+      return `rider-db::${username.toLowerCase()}`;
+    }
+
+    async function hashLocalPassword(username, password) {
+      return sha256Hex(getLocalUserSalt(username) + "::" + password);
+    }
+
+    function getLocalUsers() {
+      return JSON.parse(localStorage.getItem("rider_user_db")) || [];
+    }
+
+    function saveLocalUsers(users) {
+      localStorage.setItem("rider_user_db", JSON.stringify(users));
+    }
+
+    function togglePasswordVisibility(inputId, btn) {
+      const input = document.getElementById(inputId);
+      const show = input.type === "password";
+      input.type = show ? "text" : "password";
+      btn.textContent = show ? "🙈" : "👁️";
+    }
+
+    function showAuthError(elId, message) {
+      const el = document.getElementById(elId);
+      el.textContent = "⚠️ " + message;
+      el.classList.remove("hidden");
+    }
+
+    function clearAuthError(elId) {
+      document.getElementById(elId).classList.add("hidden");
+    }
+
+    function setButtonLoading(btnId, loading, defaultText) {
+      const btn = document.getElementById(btnId);
+      if (!btn) return;
+      btn.disabled = loading;
+      btn.innerText = loading ? "กำลังดำเนินการ..." : defaultText;
+    }
+
+    // ---- Validation ----
+    function isValidUsername(u) {
+      return /^[a-zA-Z0-9_\u0E00-\u0E7F]{3,20}$/.test(u);
+    }
+    function isValidPassword(p) {
+      return typeof p === "string" && p.length >= 6;
+    }
+
+    // ---- Register ----
+    async function handleUserRegister(e) {
+      e.preventDefault();
+      clearAuthError("user-auth-error");
+
+      const username = document.getElementById("user-reg-name").value.trim();
+      const password = document.getElementById("user-reg-pass").value;
+      const passwordConfirm = document.getElementById("user-reg-pass-confirm").value;
+      const securityQuestion = document.getElementById("user-reg-security-q").value.trim();
+      const securityAnswer = document.getElementById("user-reg-security-a").value.trim();
+
+      if (!isValidUsername(username)) {
+        return showAuthError("user-auth-error", "ชื่อผู้ใช้ต้องมี 3-20 ตัวอักษร (a-z, 0-9, _ หรือภาษาไทย) เท่านั้น");
+      }
+      if (!isValidPassword(password)) {
+        return showAuthError("user-auth-error", "รหัสผ่านต้องมีอย่างน้อย 6 ตัวอักษร");
+      }
+      if (password !== passwordConfirm) {
+        return showAuthError("user-auth-error", "รหัสผ่านและรหัสผ่านยืนยันไม่ตรงกัน");
+      }
+      if (!securityQuestion || !securityAnswer) {
+        return showAuthError("user-auth-error", "กรุณากรอกคำถาม-คำตอบกันลืมรหัสผ่าน");
+      }
+
+      setButtonLoading("user-register-submit", true, "ยืนยันการสมัครสมาชิก");
+      try {
+        const useBackend = await pingBackend();
+
+        if (useBackend) {
+          await apiRequest("register", { username, password, securityQuestion, securityAnswer });
+        } else {
+          let users = getLocalUsers();
+          if (users.find(u => u.username.toLowerCase() === username.toLowerCase())) {
+            throw new Error("ชื่อผู้ใช้นี้ถูกใช้งานแล้ว กรุณาใช้ชื่ออื่น!");
+          }
+          const passwordHash = await hashLocalPassword(username, password);
+          const answerHash = await hashLocalPassword(username, securityAnswer.toLowerCase());
+          users.push({ username, passwordHash, securityQuestion, answerHash });
+          saveLocalUsers(users);
+        }
+
+        currentRole = "member";
+        currentUser = username;
+        saveAuthState();
+        closeModal("user-auth-modal");
+        e.target.reset();
+        updateUI();
+        alert(`🎉 สมัครสมาชิกสำเร็จ! ยินดีต้อนรับ ${username}${useBackend ? "" : " (โหมด local — ยังไม่ได้เชื่อมต่อ backend)"}`);
+      } catch (err) {
+        showAuthError("user-auth-error", err.message);
+      } finally {
+        setButtonLoading("user-register-submit", false, "ยืนยันการสมัครสมาชิก");
+      }
+    }
+
+    // ---- Login ----
+    async function handleUserLogin(e) {
+      e.preventDefault();
+      clearAuthError("user-auth-error");
+
+      const username = document.getElementById("user-login-name").value.trim();
+      const password = document.getElementById("user-login-pass").value;
+
+      setButtonLoading("user-login-submit", true, "เข้าสู่ระบบสมาชิก");
+      try {
+        const useBackend = await pingBackend();
+
+        if (useBackend) {
+          const data = await apiRequest("login", { username, password });
+          if (data.role !== "member" && data.role !== "admin") {
+            throw new Error("บัญชีนี้ไม่ใช่บัญชีสมาชิก");
+          }
+          currentRole = data.role === "admin" ? "admin" : "member";
+          currentUser = data.username;
+        } else {
+          const users = getLocalUsers();
+          const user = users.find(u => u.username.toLowerCase() === username.toLowerCase());
+          if (!user) throw new Error("ชื่อผู้ใช้หรือรหัสผ่านไม่ถูกต้อง หรือยังไม่ได้สมัครสมาชิก!");
+          const hash = await hashLocalPassword(user.username, password);
+          if (hash !== user.passwordHash) throw new Error("ชื่อผู้ใช้หรือรหัสผ่านไม่ถูกต้อง หรือยังไม่ได้สมัครสมาชิก!");
+          currentRole = "member";
+          currentUser = user.username;
+        }
+
+        saveAuthState();
+        closeModal("user-auth-modal");
+        e.target.reset();
+        updateUI();
+      } catch (err) {
+        showAuthError("user-auth-error", err.message);
+      } finally {
+        setButtonLoading("user-login-submit", false, "เข้าสู่ระบบสมาชิก");
+      }
+    }
+
+    // ---- Admin login ----
+    async function handleAdminLogin(e) {
+      e.preventDefault();
+      clearAuthError("admin-auth-error");
+
+      const user = document.getElementById("admin-login-user").value.trim();
+      const pass = document.getElementById("admin-login-pass").value;
+
+      setButtonLoading("admin-login-submit", true, "AUTHENTICATE ADMIN");
+      try {
+        const useBackend = await pingBackend();
+
+        if (useBackend) {
+          const data = await apiRequest("login", { username: user, password: pass });
+          if (data.role !== "admin") throw new Error("บัญชีนี้ไม่มีสิทธิ์ผู้ดูแลระบบ");
+          currentRole = "admin";
+          currentUser = data.username;
+        } else {
+          // โหมด local fallback: seed admin เริ่มต้น admin / admin123
+          if (user === "admin" && pass === "admin123") {
+            currentRole = "admin";
+            currentUser = "Admin";
+          } else {
+            throw new Error("รหัสผ่าน Admin ไม่ถูกต้อง! (โหมด local ใช้ admin / admin123 หรือรันเซิร์ฟเวอร์ backend เพื่อจัดการบัญชีแอดมินจริง)");
+          }
+        }
+
+        saveAuthState();
+        closeModal("admin-login-modal");
+        e.target.reset();
+        updateUI();
+      } catch (err) {
+        showAuthError("admin-auth-error", err.message);
+      } finally {
+        setButtonLoading("admin-login-submit", false, "AUTHENTICATE ADMIN");
+      }
+    }
+
+    // ---- Forgot password (2 ขั้นตอน) ----
+    function openForgotPasswordModal() {
+      document.getElementById("forgot-step1-form").classList.remove("hidden");
+      document.getElementById("forgot-step2-form").classList.add("hidden");
+      document.getElementById("forgot-step1-form").reset();
+      document.getElementById("forgot-step2-form").reset();
+      clearAuthError("forgot-password-error");
+      document.getElementById("forgot-password-modal").classList.remove("hidden");
+    }
+
+    let forgotUsernameCache = "";
+
+    async function handleForgotStep1(e) {
+      e.preventDefault();
+      clearAuthError("forgot-password-error");
+      const username = document.getElementById("forgot-username").value.trim();
+
+      try {
+        const useBackend = await pingBackend();
+        let question;
+
+        if (useBackend) {
+          const data = await apiRequest("forgotQuestion", { username });
+          question = data.question;
+        } else {
+          const users = getLocalUsers();
+          const user = users.find(u => u.username.toLowerCase() === username.toLowerCase());
+          if (!user) throw new Error("ไม่พบผู้ใช้นี้");
+          question = user.securityQuestion;
+        }
+
+        forgotUsernameCache = username;
+        document.getElementById("forgot-question-display").innerText = question;
+        document.getElementById("forgot-step1-form").classList.add("hidden");
+        document.getElementById("forgot-step2-form").classList.remove("hidden");
+      } catch (err) {
+        showAuthError("forgot-password-error", err.message);
+      }
+    }
+
+    async function handleForgotStep2(e) {
+      e.preventDefault();
+      clearAuthError("forgot-password-error");
+
+      const securityAnswer = document.getElementById("forgot-answer").value.trim();
+      const newPassword = document.getElementById("forgot-new-pass").value;
+
+      if (!isValidPassword(newPassword)) {
+        return showAuthError("forgot-password-error", "รหัสผ่านใหม่ต้องมีอย่างน้อย 6 ตัวอักษร");
+      }
+
+      try {
+        const useBackend = await pingBackend();
+
+        if (useBackend) {
+          await apiRequest("forgotReset", { username: forgotUsernameCache, securityAnswer, newPassword });
+        } else {
+          const users = getLocalUsers();
+          const idx = users.findIndex(u => u.username.toLowerCase() === forgotUsernameCache.toLowerCase());
+          if (idx === -1) throw new Error("ไม่พบผู้ใช้นี้");
+          const answerHash = await hashLocalPassword(users[idx].username, securityAnswer.toLowerCase());
+          if (answerHash !== users[idx].answerHash) throw new Error("คำตอบไม่ถูกต้อง");
+          users[idx].passwordHash = await hashLocalPassword(users[idx].username, newPassword);
+          saveLocalUsers(users);
+        }
+
+        closeModal("forgot-password-modal");
+        alert("✅ ตั้งรหัสผ่านใหม่สำเร็จ! กรุณาเข้าสู่ระบบด้วยรหัสผ่านใหม่");
+        openUserAuthModal("login");
+      } catch (err) {
+        showAuthError("forgot-password-error", err.message);
+      }
+    }
+
+    function logout() {
+      currentRole = "none";
+      currentUser = "";
+      localStorage.removeItem("rider_role");
+      localStorage.removeItem("rider_username");
+      updateUI();
+    }
+
+    function saveAuthState() {
+      localStorage.setItem("rider_role", currentRole);
+      localStorage.setItem("rider_username", currentUser);
+    }
+
+    function updateUI() {
+      const userArea = document.getElementById("user-area");
+      const adminActions = document.getElementById("admin-actions");
+
+      if (currentRole === "admin") {
+        adminActions.classList.remove("hidden");
+        userArea.innerHTML = `
+          <div class="flex items-center gap-2 bg-amber-500/10 border border-amber-500/30 px-3 py-1.5 rounded-xl">
+            <span class="text-xs text-amber-400 font-cyber font-bold">⚡ ADMIN MODE</span>
+            <button onclick="logout()" class="text-[10px] bg-red-500/20 text-red-400 px-2 py-1 rounded hover:bg-red-500 hover:text-white transition-all cursor-pointer">LOGOUT</button>
+          </div>
+        `;
+      } else if (currentRole === "member") {
+        adminActions.classList.add("hidden");
+        userArea.innerHTML = `
+          <div class="flex items-center gap-2 bg-[#121620] border border-[#00ff66]/30 px-3 py-1.5 rounded-xl">
+            <span class="text-xs text-slate-200 font-cyber">👤 ${currentUser}</span>
+            <button onclick="logout()" class="text-[10px] bg-red-500/20 text-red-400 px-2 py-1 rounded hover:bg-red-500 hover:text-white transition-all cursor-pointer">LOGOUT</button>
+          </div>
+        `;
+      } else {
+        adminActions.classList.add("hidden");
+        userArea.innerHTML = `
+          <button onclick="openUserAuthModal('login')" class="bg-[#121620] hover:bg-[#1a202c] text-slate-200 border border-slate-700 px-3 py-2 rounded-xl text-xs font-semibold cursor-pointer">
+            <span>👤</span> เข้าสู่ระบบสมาชิก
+          </button>
+          <button onclick="openAdminLoginModal()" class="bg-amber-500/10 hover:bg-amber-500/20 text-amber-400 border border-amber-500/30 px-3 py-2 rounded-xl text-xs font-semibold font-cyber cursor-pointer">
+            <span>🛡️</span> ADMIN PORTAL
+          </button>
+        `;
+      }
+
+      filterAndSearch();
+    }
+
+    function openUserAuthModal(tab) {
+      switchUserAuthTab(tab);
+      clearAuthError("user-auth-error");
+      document.getElementById("user-auth-modal").classList.remove("hidden");
+    }
+
+    function openAdminLoginModal() {
+      clearAuthError("admin-auth-error");
+      document.getElementById("admin-login-modal").classList.remove("hidden");
+    }
+
+    function openAdminFormModal(riderId = null) {
+      const modal = document.getElementById("admin-form-modal");
+      const form = document.getElementById("admin-rider-form");
+      form.reset();
+      document.getElementById("admin-rider-id").value = "";
+
+      if (riderId) {
+        const rider = database.find(r => String(r.id) === String(riderId));
+        if (rider) {
+          document.getElementById("admin-rider-id").value = rider.id;
+          document.getElementById("admin-name").value = rider.name;
+          document.getElementById("admin-user").value = rider.user;
+          document.getElementById("admin-era").value = rider.era;
+          document.getElementById("admin-year").value = rider.year;
+          document.getElementById("admin-img").value = rider.img;
+          document.getElementById("admin-bio").value = rider.bio;
+          document.getElementById("admin-forms").value = rider.forms ? rider.forms.join(', ') : '';
+          document.getElementById("admin-song-title").value = rider.themeSong || '';
+          document.getElementById("admin-song-url").value = rider.themeSongUrl || '';
+        }
+      }
+      modal.classList.remove("hidden");
+    }
+
+    function switchUserAuthTab(tab) {
+      const loginForm = document.getElementById("user-login-form");
+      const regForm = document.getElementById("user-register-form");
+      const tabLogin = document.getElementById("user-tab-login");
+      const tabReg = document.getElementById("user-tab-register");
+
+      if (tab === 'login') {
+        loginForm.classList.remove("hidden");
+        regForm.classList.add("hidden");
+        tabLogin.className = "flex-1 py-3 text-center border-b-2 border-[#00ff66] text-[#00ff66] font-bold cursor-pointer";
+        tabReg.className = "flex-1 py-3 text-center border-b-2 border-transparent text-slate-500 hover:text-slate-300 cursor-pointer";
+      } else {
+        regForm.classList.remove("hidden");
+        loginForm.classList.add("hidden");
+        tabReg.className = "flex-1 py-3 text-center border-b-2 border-[#00ff66] text-[#00ff66] font-bold cursor-pointer";
+        tabLogin.className = "flex-1 py-3 text-center border-b-2 border-transparent text-slate-500 hover:text-slate-300 cursor-pointer";
+      }
+    }
+
+    function saveRider(e) {
+      e.preventDefault();
+      const id = document.getElementById("admin-rider-id").value;
+      const name = document.getElementById("admin-name").value.trim();
+      const user = document.getElementById("admin-user").value.trim();
+      const era = document.getElementById("admin-era").value;
+      const year = parseInt(document.getElementById("admin-year").value);
+      const img = document.getElementById("admin-img").value.trim();
+      const bio = document.getElementById("admin-bio").value.trim();
+      const themeSong = document.getElementById("admin-song-title").value.trim();
+      const themeSongUrl = document.getElementById("admin-song-url").value.trim();
+      const formsInput = document.getElementById("admin-forms").value;
+      const forms = formsInput ? formsInput.split(',').map(s => s.trim()).filter(Boolean) : ["Base Form"];
+
+      if (id) {
+        const idx = database.findIndex(r => String(r.id) === String(id));
+        if (idx !== -1) database[idx] = { ...database[idx], name, user, era, year, img, bio, forms, themeSong, themeSongUrl };
+      } else {
+        database.unshift({ id: String(Date.now()), era, name, user, year, color: "from-emerald-600", img, bio, forms, themeSong, themeSongUrl });
+      }
+
+      localStorage.setItem("rider_db_storage", JSON.stringify(database));
+      closeModal('admin-form-modal');
+      filterAndSearch();
+    }
+
+    function editRider(id) { openAdminFormModal(id); }
+
+    function deleteRider(id) {
+      if (confirm("⚠️ ยืนยันการลบข้อมูลไรเดอร์ตัวนี้?")) {
+        database = database.filter(r => String(r.id) !== String(id));
+        localStorage.setItem("rider_db_storage", JSON.stringify(database));
+        filterAndSearch();
+      }
+    }
+
+    function setEra(era) {
+      activeEra = era;
+      document.querySelectorAll(".era-tab").forEach(tab => tab.className = "era-tab px-4 py-2 rounded-lg text-slate-400 hover:text-white transition-all cursor-pointer");
+      const activeTab = document.getElementById(`tab-${era}`);
+      if (activeTab) activeTab.className = "era-tab px-4 py-2 rounded-lg bg-[#161b26] text-[#00ff66] border border-[#00ff66]/20 transition-all cursor-pointer";
+      filterAndSearch();
+    }
+
+    function filterAndSearch() {
+      const word = document.getElementById("search-input").value.toLowerCase().trim();
+      const filtered = database.filter(r => {
+        const matchEra = activeEra === "all" || r.era === activeEra;
+        const matchSearch = r.name.toLowerCase().includes(word) || r.user.toLowerCase().includes(word);
+        return matchEra && matchSearch;
+      });
+      renderCards(filtered);
+    }
+
+    window.onload = () => { updateUI(); };
+  </script>
+</body>
+</html>
